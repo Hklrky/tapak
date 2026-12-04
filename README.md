@@ -186,4 +186,4 @@ membuat update gagal terpasang.
 * **Interval GPS:** di `MainActivity.startLocationUpdates` (default 1 dtk/2 m,
   hemat baterai 5 dtk/10 m).
 * **Interval cek update:** `UpdateCheckWorker` (default 6 jam).
-* **Nama paket:** `applicationId` di `app/build.gradle`.
+* **Nama paket:** `applicationId` di `app/build.gradle`
