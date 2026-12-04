@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- TAPAK v2.0 — login gelap + aksen neon lime, kartu liquid glass.
+     Semua id lama dipertahankan (glassCard, etEmail, etPassword,
+     btnLoginEmail, btnRegisterEmail, btnGoogleSignIn, progressAuth). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F141B"
+    android:background="@color/tapak_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -11,7 +14,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_margin="20dp"
-        android:background="#22FFFFFF"
+        android:background="@drawable/bg_liquid_glass_card"
         android:orientation="vertical"
         android:padding="22dp">
 
@@ -20,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="TAPAK."
-            android:textColor="#FC4C02"
+            android:textColor="@color/tapak_accent"
             android:textSize="32sp"
             android:textStyle="bold" />
 
@@ -29,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="18dp"
-            android:text="Pertama kali pakai Google langsung terdaftar &amp; otomatis masuk tanpa password."
+            android:text="Jejak setiap langkahmu. Pertama kali pakai Google langsung terdaftar &amp; otomatis masuk tanpa password."
             android:textColor="#E6EEF8"
             android:textSize="13sp" />
 
@@ -37,9 +40,9 @@
             android:id="@+id/btnGoogleSignIn"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:backgroundTint="#FC4C02"
+            android:background="@drawable/bg_button_primary"
             android:text="LANJUTKAN DENGAN GOOGLE (INSTAN)"
-            android:textColor="#FFFFFF"
+            android:textColor="#04120A"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -57,7 +60,7 @@
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:background="#1AFFFFFF"
+            android:background="@drawable/bg_liquid_glass_pill"
             android:hint="Email"
             android:inputType="textEmailAddress"
             android:paddingHorizontal="14dp"
@@ -70,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
-            android:background="#1AFFFFFF"
+            android:background="@drawable/bg_liquid_glass_pill"
             android:hint="Password (minimal 6 karakter)"
             android:inputType="textPassword"
             android:paddingHorizontal="14dp"
@@ -102,9 +105,9 @@
                 android:layout_height="46dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="#1A73E8"
+                android:backgroundTint="#22C55E"
                 android:text="DAFTAR"
-                android:textColor="#FFFFFF"
+                android:textColor="#04120A"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -114,7 +117,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="12dp"
-            android:indeterminateTint="#FC4C02"
+            android:indeterminateTint="@color/tapak_accent_green"
             android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

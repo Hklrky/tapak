@@ -146,7 +146,9 @@ public class LoginActivity extends AppCompatActivity {
         String email = etEmail != null ? etEmail.getText().toString().trim() : "";
         String password = etPassword != null ? etPassword.getText().toString().trim() : "";
 
-        if (email.isEmpty() || password.length() < 6) {
+        // BUG LAMA: hanya cek email tidak kosong — "abc" lolos lalu gagal di
+        // Firebase dengan pesan yang membingungkan. Sekarang validasi format.
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() || password.length() < 6) {
             Toast.makeText(this, "Isi email valid & password minimal 6 karakter", Toast.LENGTH_SHORT).show();
             return;
         }

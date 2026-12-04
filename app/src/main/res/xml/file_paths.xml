@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider paths (dipakai ApkInstaller + ShareHelper). -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="tapak_files" path="." />
+    <external-path name="tapak_downloads" path="Download/TAPAK/" />
+    <cache-path name="tapak_cache" path="." />
+</paths>

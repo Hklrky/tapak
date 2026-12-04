@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">TAPAK</string>
+    <string name="app_tagline">Jejak setiap langkahmu</string>
+    <string name="tab_record">REKAM</string>
+    <string name="tab_feed">LINIMASA</string>
+    <string name="start">MULAI</string>
+    <string name="pause">JEDA</string>
+    <string name="resume">LANJUT</string>
+    <string name="finish">SIMPAN</string>
+    <string name="settings">Pengaturan</string>
+    <string name="check_update">Periksa Update</string>
+    <string name="search_hint">Cari aktivitas…</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_run">Lari</string>
+    <string name="filter_ride">Gowes</string>
+    <string name="filter_walk">Jalan</string>
 </resources>

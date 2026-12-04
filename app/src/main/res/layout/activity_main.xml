@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- TAPAK v2.0 — tema gelap modern + aksen neon lime, kartu liquid glass,
+     statistik live besar, FAB start-stop jelas. Semua id lama dipertahankan. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F5F6F8">
+    android:background="@color/tapak_bg"
+    android:orientation="vertical">
 
-    
+    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="#FFFFFF"
+        android:background="@color/tapak_surface"
         android:elevation="4dp"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp">
@@ -20,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="TAPAK."
-            android:textColor="#FC4C02"
+            android:textColor="@color/tapak_accent"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -28,75 +30,93 @@
             android:id="@+id/tvGpsStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#E8F5E9"
+            android:background="@drawable/bg_liquid_glass_pill"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:text="GPS: Mencari..."
-            android:textColor="#2E7D32"
+            android:textColor="@color/tapak_accent"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnUpdate"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⬇️ Update"
+            android:textColor="@color/tapak_text"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSettings"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⚙️"
+            android:textColor="@color/tapak_text"
+            android:textSize="18sp" />
     </LinearLayout>
 
-    
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        
+        <!-- TAB REKAM -->
         <LinearLayout
             android:id="@+id/layoutRecord"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            
             <org.osmdroid.views.MapView
                 android:id="@+id/mapView"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
-            
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#FFFFFF"
-                android:elevation="8dp"
+                android:background="@drawable/bg_liquid_glass_card"
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                
                 <RadioGroup
                     android:id="@+id/rgSportType"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="12dp">
+                    android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rbRun"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="16dp"
                         android:checked="true"
-                        android:text="Lari"
-                        android:layout_marginEnd="16dp" />
+                        android:text="🏃 Lari"
+                        android:textColor="@color/tapak_text" />
 
                     <RadioButton
                         android:id="@+id/rbRide"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Gowes"
-                        android:layout_marginEnd="16dp" />
+                        android:layout_marginEnd="16dp"
+                        android:text="🚴 Gowes"
+                        android:textColor="@color/tapak_text" />
 
                     <RadioButton
                         android:id="@+id/rbWalk"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Jalan" />
+                        android:text="🚶 Jalan"
+                        android:textColor="@color/tapak_text" />
                 </RadioGroup>
 
+                <!-- Statistik live besar -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -107,43 +127,48 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_stat_card"
                         android:gravity="center"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="10dp">
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="WAKTU"
-                            android:textColor="#757575"
+                            android:textColor="@color/tapak_text_secondary"
                             android:textSize="11sp" />
                         <TextView
                             android:id="@+id/tvDuration"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="00:00:00"
-                            android:textColor="#212121"
-                            android:textSize="24sp"
+                            android:textColor="@color/tapak_text"
+                            android:textSize="28sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_stat_card"
                         android:gravity="center"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="10dp">
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="JARAK (KM)"
-                            android:textColor="#757575"
+                            android:text="JARAK"
+                            android:textColor="@color/tapak_text_secondary"
                             android:textSize="11sp" />
                         <TextView
                             android:id="@+id/tvDistance"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0.00"
-                            android:textColor="#FC4C02"
-                            android:textSize="24sp"
+                            android:textColor="@color/tapak_accent"
+                            android:textSize="28sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -151,9 +176,9 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal"
-                    android:weightSum="2">
+                    android:weightSum="3">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -165,14 +190,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="PACE (/KM)"
-                            android:textColor="#757575"
+                            android:textColor="@color/tapak_text_secondary"
                             android:textSize="11sp" />
                         <TextView
                             android:id="@+id/tvPace"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0'00&quot;"
-                            android:textColor="#212121"
+                            android:textColor="@color/tapak_text"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -187,64 +212,133 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="KALORI (KKAL)"
-                            android:textColor="#757575"
+                            android:textColor="@color/tapak_text_secondary"
                             android:textSize="11sp" />
                         <TextView
                             android:id="@+id/tvCalories"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="#212121"
+                            android:textColor="@color/tapak_text"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="KECEPATAN"
+                            android:textColor="@color/tapak_text_secondary"
+                            android:textSize="11sp" />
+                        <TextView
+                            android:id="@+id/tvSpeed"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0.0 km/jam"
+                            android:textColor="@color/tapak_text"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
-             <LinearLayout
+                <TextView
+                    android:id="@+id/tvEta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="6dp"
+                    android:text="ETA target: -"
+                    android:textColor="@color/tapak_accent_blue"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSplit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="Split: - (selesai tiap 1 km)"
+                    android:textColor="@color/tapak_text_secondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:gravity="center"
                     android:orientation="horizontal">
 
                     <Button
                         android:id="@+id/btnStartPause"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
-                        android:backgroundTint="#FC4C02"
+                        android:background="@drawable/bg_button_primary"
                         android:text="MULAI"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#04120A"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/btnFinish"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="56dp"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:backgroundTint="#212121"
+                        android:backgroundTint="#1E293B"
                         android:text="SIMPAN"
                         android:textColor="#FFFFFF"
                         android:textStyle="bold"
                         android:visibility="gone" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnLock"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔒 Kunci Layar"
+                        android:textColor="@color/tapak_text_secondary"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnPhoto"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📷 Foto"
+                        android:textColor="@color/tapak_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
+        <!-- TAB LINIMASA -->
         <LinearLayout
             android:id="@+id/layoutFeed"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:visibility="gone">
-            
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
-                android:background="#FFFFFF"
-                android:elevation="2dp"
+                android:background="@drawable/bg_stat_card"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -252,7 +346,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="TARGET MINGGUAN KAMU"
-                    android:textColor="#757575"
+                    android:textColor="@color/tapak_text_secondary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -262,7 +356,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="0.00 km / 20.0 km"
-                    android:textColor="#212121"
+                    android:textColor="@color/tapak_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -271,8 +365,34 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="🔥 Weekly Streak: 0 Minggu"
-                    android:textColor="#FC4C02"
+                    android:text="🔥 Streak harian: 0 hari"
+                    android:textColor="@color/tapak_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvMonthlyTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Bulan ini: 0.00 / 100 km"
+                    android:textColor="@color/tapak_text"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvDailyGoal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hari ini: 0.00 / 5.0 km"
+                    android:textColor="@color/tapak_text"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvBadges"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="🏅 Badge: belum ada"
+                    android:textColor="@color/tapak_accent_amber"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -284,8 +404,58 @@
                     android:layout_marginTop="8dp"
                     android:max="100"
                     android:progress="0"
-                    android:progressTint="#FC4C02" />
+                    android:progressTint="@color/tapak_accent_green" />
             </LinearLayout>
+
+            <EditText
+                android:id="@+id/etSearch"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginHorizontal="12dp"
+                android:background="@drawable/bg_liquid_glass_pill"
+                android:hint="🔍 Cari aktivitas…"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/tapak_text"
+                android:textColorHint="@color/tapak_muted"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/rgFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="12dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbFilterAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Semua"
+                    android:textColor="@color/tapak_text" />
+
+                <RadioButton
+                    android:id="@+id/rbFilterRun"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lari"
+                    android:textColor="@color/tapak_text" />
+
+                <RadioButton
+                    android:id="@+id/rbFilterRide"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Gowes"
+                    android:textColor="@color/tapak_text" />
+
+                <RadioButton
+                    android:id="@+id/rbFilterWalk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Jalan"
+                    android:textColor="@color/tapak_text" />
+            </RadioGroup>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvFeed"
@@ -293,12 +463,51 @@
                 android:layout_height="match_parent"
                 android:paddingHorizontal="12dp" />
         </LinearLayout>
+
+        <!-- Layar kunci saat lari -->
+        <LinearLayout
+            android:id="@+id/layoutLock"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#CC050807"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔒 Layar Terkunci"
+                android:textColor="@color/tapak_text"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Perekaman tetap berjalan."
+                android:textColor="@color/tapak_text_secondary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnUnlock"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_button_primary"
+                android:paddingHorizontal="32dp"
+                android:text="BUKA KUNCI"
+                android:textColor="#04120A"
+                android:textStyle="bold" />
+        </LinearLayout>
     </FrameLayout>
 
+    <!-- Bottom navigation -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="#FFFFFF"
+        android:background="@color/tapak_surface"
         android:elevation="8dp"
         android:orientation="horizontal"
         android:weightSum="2">
@@ -309,8 +518,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="REKAM"
-            android:textColor="#FC4C02"
+            android:text="📍 REKAM"
+            android:textColor="@color/tapak_accent"
             android:textStyle="bold" />
 
         <Button
@@ -319,8 +528,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="LINIMASA"
-            android:textColor="#757575"
+            android:text="📰 LINIMASA"
+            android:textColor="@color/tapak_text_secondary"
             android:textStyle="bold" />
     </LinearLayout>
 

@@ -117,12 +117,21 @@ jobs:
           REPO_SLUG="${GITHUB_REPOSITORY}"
           APK_DIRECT_URL="https://raw.githubusercontent.com/${REPO_SLUG}/${BRANCH_NAME}/${FINAL_APK}"
 
+          # SHA-256 FILE apk (bukan sertifikat) — dipakai ApkInstaller untuk
+          # verifikasi sebelum instal. v2.0: update.json punya field baru.
+          FILE_SHA256=$(sha256sum "$FINAL_APK" | cut -d' ' -f1)
           cat <<EOF > update.json
           {
             "versionCode": ${VERSION_CODE},
             "versionName": "${VERSION_NAME}",
             "changelog": "${LAST_COMMIT_MSG}",
-            "apkUrl": "${APK_DIRECT_URL}"
+            "apkUrl": "${APK_DIRECT_URL}",
+            "apk_url": "${APK_DIRECT_URL}",
+            "sha256": "${FILE_SHA256}",
+            "minSdk": 24,
+            "min_sdk": 24,
+            "forceUpdate": false,
+            "force_update": false
           }
           EOF
 
@@ -133,6 +142,7 @@ jobs:
           echo "APK File: $FINAL_APK"
           echo "SHA-1: ${SHA1_VALUE:-Tidak ditemukan}"
           echo "SHA-256: ${SHA256_VALUE:-Tidak ditemukan}"
+          echo "SHA-256 file: ${FILE_SHA256}"
 
           {
             echo "### Android Signing Fingerprints & Auto-Update"

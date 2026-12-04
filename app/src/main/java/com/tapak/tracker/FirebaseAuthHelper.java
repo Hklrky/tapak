@@ -30,10 +30,13 @@ public class FirebaseAuthHelper {
     private final GoogleSignInClient googleSignInClient;
 
     public FirebaseAuthHelper(Context context) {
+        // BUG LAMA: context Activity disimpan ke GoogleSignInClient -> menahan
+        // Activity (leak). Sekarang selalu pakai applicationContext.
+        Context appContext = context.getApplicationContext();
         this.firebaseAuth = FirebaseAuth.getInstance();
         this.usersRef = FirebaseDatabase.getInstance().getReference("users");
 
-        String webClientId = getWebClientId(context);
+        String webClientId = getWebClientId(appContext);
         GoogleSignInOptions.Builder gsoBuilder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestEmail()
                 .requestProfile();
@@ -42,7 +45,7 @@ public class FirebaseAuthHelper {
             gsoBuilder.requestIdToken(webClientId);
         }
 
-        this.googleSignInClient = GoogleSignIn.getClient(context, gsoBuilder.build());
+        this.googleSignInClient = GoogleSignIn.getClient(appContext, gsoBuilder.build());
     }
 
     private String getWebClientId(Context context) {
@@ -121,11 +124,20 @@ public class FirebaseAuthHelper {
         profile.put("provider", provider);
         profile.put("lastLogin", System.currentTimeMillis());
 
-        usersRef.child(user.getUid()).updateChildren(profile);
+        // BUG LAMA: updateChildren tanpa listener — gagal simpan profil diam-diam.
+        // Sekarang kegagalan dicatat (tidak melempar ke UI login, karena login
+        // sudah berhasil; profil bisa disinkronkan ulang saat login berikutnya).
+        usersRef.child(user.getUid()).updateChildren(profile)
+                .addOnFailureListener(e -> android.util.Log.w("TAPAK_AUTH",
+                        "Gagal simpan profil user: " + e.getMessage()));
     }
 
     public void signOut() {
         firebaseAuth.signOut();
-        googleSignInClient.signOut();
+        if (googleSignInClient != null) {
+            googleSignInClient.signOut()
+                    .addOnFailureListener(e -> android.util.Log.w("TAPAK_AUTH",
+                            "Google signOut gagal: " + e.getMessage()));
+        }
     }
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAPAK v2.0 — tema gelap modern + aksen neon lime (senada Kebell). -->
+<resources>
+    <color name="tapak_bg">#050807</color>
+    <color name="tapak_surface">#0F1512</color>
+    <color name="tapak_surface2">#141B17</color>
+    <color name="tapak_card">#1A211D</color>
+    <color name="tapak_text">#F1F5F9</color>
+    <color name="tapak_text_secondary">#94A3B8</color>
+    <color name="tapak_muted">#64748B</color>
+    <color name="tapak_border">#1E293B</color>
+    <color name="tapak_accent">#A3E635</color>
+    <color name="tapak_accent_green">#22C55E</color>
+    <color name="tapak_accent_orange">#FC4C02</color>
+    <color name="tapak_accent_amber">#F59E0B</color>
+    <color name="tapak_accent_blue">#38BDF8</color>
+    <color name="tapak_danger">#EF4444</color>
+    <color name="tapak_glass">#26FFFFFF</color>
+    <color name="tapak_glass_border">#66FFFFFF</color>
+    <color name="colorPrimary">#22C55E</color>
+    <color name="colorPrimaryDark">#14532D</color>
+    <color name="colorAccent">#A3E635</color>
+</resources>

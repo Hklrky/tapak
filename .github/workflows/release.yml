@@ -1,0 +1,148 @@
+name: Release TAPAK APK
+
+# Cara pakai: git tag v2.0.0 && git push origin v2.0.0
+# Workflow ini build APK, buat GitHub Release otomatis (dengan changelog
+# dari commit sejak tag sebelumnya), upload APK + update.json yang
+# digenerate otomatis (versionCode/versionName/sha256/apk_url), lalu
+# commit update.json + releases/tapak-latest.apk kembali ke main.
+# Signed bila secret KEYSTORE_BASE64 tersedia; bila tidak, pakai debug
+# keystore yang dibuat otomatis (jelaskan di README). Token tidak pernah
+# di-hardcode — memakai secrets.GITHUB_TOKEN bawaan Actions.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Prepare Android SDK
+        run: |
+          set -e
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdlinetools.zip
+            unzip -q /tmp/cmdlinetools.zip -d /tmp/cmdlinetools_extract
+            rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+            mv /tmp/cmdlinetools_extract/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+            rm -rf /tmp/cmdlinetools.zip /tmp/cmdlinetools_extract
+          fi
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null 2>&1 || true
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Release APK (signed bila keystore secret ada)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
+            {
+              echo "storeFile=/tmp/release.keystore"
+              echo "storePassword=${SECRET_STORE_PASS}"
+              echo "keyAlias=${SECRET_KEY_ALIAS}"
+              echo "keyPassword=${SECRET_KEY_PASS}"
+            } > keystore.properties
+            gradle clean assembleRelease --no-daemon
+            APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          else
+            echo "Tidak ada KEYSTORE_BASE64 — build debug sebagai fallback."
+            gradle clean assembleDebug --no-daemon
+            APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          fi
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+          test -f "$APK_PATH"
+
+      - name: Generate update.json + changelog
+        run: |
+          set -e
+          VERSION_CODE=$(grep -E "versionCode[[:space:]]+[0-9]+" app/build.gradle | head -n 1 | grep -oE "[0-9]+")
+          VERSION_NAME=$(grep -E "versionName[[:space:]]+['\"][^'\"]+['\"]" app/build.gradle | head -n 1 | sed -E "s/.*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/")
+          TAG="${GITHUB_REF_NAME}"
+          FILE_SHA256=$(sha256sum "$APK_PATH" | cut -d' ' -f1)
+          APK_NAME="tapak-v${VERSION_NAME}.apk"
+          cp "$APK_PATH" "$APK_NAME"
+          mkdir -p releases
+          cp "$APK_PATH" releases/tapak-latest.apk
+          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}"
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
+          if [ -n "$PREV_TAG" ]; then
+            CHANGELOG=$(git log "${PREV_TAG}..${TAG}" --pretty=format:'- %s' | head -n 50)
+          else
+            CHANGELOG=$(git log --pretty=format:'- %s' | head -n 50)
+          fi
+          {
+            echo "## TAPAK v${VERSION_NAME}"
+            echo ""
+            echo "$CHANGELOG"
+            echo ""
+            echo "SHA-256: \`$FILE_SHA256\`"
+          } > RELEASE_NOTES.md
+          python3 - "$VERSION_CODE" "$VERSION_NAME" "$CHANGELOG" "$APK_URL" "$FILE_SHA256" <<'PY'
+          import json, sys
+          vc, vn, log, url, sha = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+          data = {
+              "versionCode": vc, "versionName": vn, "changelog": log,
+              "apkUrl": url, "apk_url": url, "sha256": sha,
+              "minSdk": 24, "min_sdk": 24, "forceUpdate": False, "force_update": False,
+          }
+          with open("update.json", "w") as f:
+              json.dump(data, f, indent=2)
+          print("update.json:", data)
+          PY
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: TAPAK v${{ env.VERSION_NAME }}
+          body_path: RELEASE_NOTES.md
+          files: |
+            ${{ env.APK_NAME }}
+            update.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit update.json & latest APK to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout main 2>/dev/null || git checkout -b main
+          git add update.json releases/tapak-latest.apk || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish TAPAK ${GITHUB_REF_NAME} APK & update.json [skip ci]"
+            git push origin main
+          else
+            echo "Tidak ada perubahan untuk di-commit."
+          fi

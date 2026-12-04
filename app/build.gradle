@@ -11,8 +11,8 @@ android {
         applicationId "com.tapak.tracker"
         minSdk 24
         targetSdk 35
-        versionCode 4
-        versionName "1.3"
+        versionCode 5
+        versionName "2.0.0"
     }
 
     buildTypes {
@@ -39,4 +39,7 @@ dependencies {
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'org.osmdroid:osmdroid-android:6.1.20'
     implementation 'com.google.code.gson:gson:2.11.0'
+    // Baru v2.0 — benar-benar dipakai: WorkManager untuk cek update berkala
+    // (UpdateCheckWorker, 6 jam) + pengingat harian (ReminderWorker).
+    implementation 'androidx.work:work-runtime:2.9.0'
 }

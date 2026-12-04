@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukuran konsisten di seluruh aplikasi (v2.0). -->
+<resources>
+    <dimen name="tapak_margin">16dp</dimen>
+    <dimen name="tapak_margin_small">8dp</dimen>
+    <dimen name="tapak_card_radius">20dp</dimen>
+    <dimen name="tapak_pill_radius">999dp</dimen>
+    <dimen name="tapak_text_title">22sp</dimen>
+    <dimen name="tapak_text_stat_big">28sp</dimen>
+    <dimen name="tapak_text_stat">18sp</dimen>
+    <dimen name="tapak_text_body">14sp</dimen>
+    <dimen name="tapak_text_small">12sp</dimen>
+    <dimen name="tapak_text_label">11sp</dimen>
+    <dimen name="tapak_button_height">52dp</dimen>
+    <dimen name="tapak_fab_size">64dp</dimen>
+</resources>

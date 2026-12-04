@@ -1,77 +1,152 @@
 # 🏃‍♂️ TAPAK — Android GPS Activity & Route Tracker
 
-**TAPAK** adalah aplikasi pelacak aktivitas olahraga untuk **Android** dengan nuansa lokal yang *clean* dan modern. Dirancang untuk mencatat rute secara *real-time* menggunakan **OpenStreetMap (OSMDroid)** tanpa bergantung pada API peta berbayar, lengkap dengan **CI/CD GitHub Actions** untuk menghasilkan file **APK** secara otomatis.
+**TAPAK v2.0.0** adalah aplikasi pelacak aktivitas olahraga untuk **Android**
+dengan tema gelap modern + aksen neon lime, peta **OpenStreetMap (OSMDroid)**
+tanpa API peta berbayar, dan **update otomatis di dalam aplikasi**.
+
+> 30 fitur baru + 24 bug diperbaiki di v2.0.0 — lihat `FEATURES_TAPAK.md`,
+> `FIXES.md`, dan `CHANGELOG.md`.
 
 ---
 
-## ✨ Fitur Utama
+## ✨ Fitur Utama v2.0
 
-* **🗺️ Peta Rute Real-Time (OSMDroid):** Memantau posisi GPS dan menggambar garis jalur (*polyline*) secara langsung saat berolahraga.
-* **⚡ Statistik Langsung (Live Stats):** Menghitung **Durasi**, **Jarak (km)**, **Pace rata-rata (/km)**, dan **Estimasi Kalori (kkal)** secara otomatis.
-* **🏅 Multi-Mode Olahraga:** Mendukung kategori **Lari**, **Gowes**, dan **Jalan** dengan perhitungan kalori yang disesuaikan.
-* **🎯 Target Mingguan & Linimasa:** Memantau progres target jarak mingguan, melihat riwayat aktivitas tersimpan lokal (`SharedPreferences` + `Gson`), memberi **Kudos**, atau menghapus catatan.
-* **🤖 Auto-Build APK (GitHub Actions):** Setiap *push* ke branch `main`/`master` otomatis menjalankan build Gradle dan menghasilkan artefak APK siap unduh.
+* **🔔 Update otomatis + notifikasi global:** aplikasi memeriksa `update.json`
+  saat dibuka dan tiap 6 jam via WorkManager (walau aplikasi ditutup). Bila ada
+  versi baru, muncul notifikasi dengan tombol **Download** / **Nanti**.
+  Download memakai DownloadManager, APK diverifikasi **SHA-256** dari
+  `update.json`, lalu dipasang lewat FileProvider — tanpa buka browser.
+  Fallback: GitHub Releases API bila `update.json` tidak bisa dibaca.
+  FCM sengaja tidak dipakai: cek berkala (pull) sudah cukup dan tanpa server.
+* **⏸️ Pause / resume & auto-pause:** tombol JEDA/LANJUT, auto-pause bila
+  berhenti 10 detik, lanjut otomatis saat bergerak lagi.
+* **📊 Split per km, grafik pace & elevasi, ETA target** — plus voice feedback
+  Bahasa Indonesia tiap kilometer.
+* **🗺️ Peta realtime:** GPS 1 detik / 2 meter, polyline bergradasi menurut
+  kecepatan, marker Start/Finish, mode malam peta, cache tile offline.
+* **🏅 Target harian/bulanan, streak harian, badge** (5K, 10K, streak, 100/500 km).
+* **💾 Ekspor GPX/CSV, impor GPX, bagikan aktivitas, backup/restore JSON,**
+  catatan & foto per aktivitas, filter & pencarian riwayat.
+* **📱 Widget home, pengingat olahraga harian, layar kunci saat lari,**
+  unit metrik/imperial, hemat baterai, deteksi GPS lemah.
+* **🔐 Login Google + email (Firebase)** seperti sebelumnya.
 
 ---
 
-## 🛠️ Teknologi yang Digunakan
+## 🛠️ Teknologi
 
-* **Bahasa & UI:** Java, XML Layouts, Material Components
-* **Peta & Lokasi:** OSMDroid (`org.osmdroid:osmdroid-android`), Android `LocationManager`
-* **Penyimpanan Lokal:** `SharedPreferences` & Gson (`com.google.code.gson:gson`)
-* **Build & Otomatisasi:** Gradle, JDK 17, Android SDK (`compileSdk 35` / `targetSdk 35`), GitHub Actions
+* **Bahasa & UI:** Java, XML Layouts, Material Components (DayNight)
+* **Peta & Lokasi:** OSMDroid 6.1.20, Android `LocationManager` (GPS + Network)
+* **Penyimpanan:** `SharedPreferences` + Gson (via `ActivityStore` — tahan JSON rusak)
+* **Background:** WorkManager 2.9.0 (cek update 6 jam, pengingat harian)
+* **Build:** Gradle, JDK 17, Android SDK (`compileSdk 35` / `targetSdk 35`),
+  GitHub Actions
 
 ---
 
-## 📁 Struktur Project
+## 📁 Struktur Project (v2.0)
 
 ```text
-TAPAK-App/
-├── .github/
-│   └── workflows/
-│       └── build-apk.yml          # Workflow build APK otomatis di GitHub
+tapak/
+├── .github/workflows/
+│   ├── build-apk.yml   # Build tiap push ke main/master
+│   └── release.yml     # Release otomatis saat tag v*.*.* dibuat
 ├── app/
-│   ├── build.gradle               # Konfigurasi SDK & dependencies
-│   └── src/
-│       └── main/
-│           ├── AndroidManifest.xml
-│           ├── java/com/tapak/tracker/
-│           │   ├── MainActivity.java
-│           │   ├── ActivityModel.java
-│           │   └── ActivityAdapter.java
-│           └── res/
-│               ├── layout/
-│               │   ├── activity_main.xml
-│               │   └── item_activity.xml
-│               └── values/
-│                   └── strings.xml
-├── build.gradle
-└── settings.gradle
+│   ├── build.gradle    # versionCode 5, versionName 2.0.0
+│   ├── proguard-rules.pro
+│   └── src/main/
+│       ├── AndroidManifest.xml   # FileProvider, widget, receiver update
+│       ├── java/com/tapak/tracker/
+│       │   ├── MainActivity.java        # pelacakan + semua fitur v2.0
+│       │   ├── ActivityModel.java       # + note, foto, split, elevasi
+│       │   ├── ActivityAdapter.java     # filter/pencarian, anti NO_POSITION
+│       │   ├── ActivityStore.java       # simpan/baca/backup (tahan corrupt)
+│       │   ├── StatsCalculator.java     # pace, kalori MET, streak, ETA
+│       │   ├── GpxUtil.java             # ekspor/impor GPX + CSV
+│       │   ├── Achievements.java        # badge
+│       │   ├── VoiceFeedback.java       # TTS per km
+│       │   ├── ShareHelper.java         # bagikan via FileProvider
+│       │   ├── SettingsManager.java     # semua preferensi
+│       │   ├── PaceChartView.java       # grafik pace & elevasi
+│       │   ├── UpdateChecker.java       # cek update.json / Releases API
+│       │   ├── UpdateCheckWorker.java   # WorkManager 6 jam
+│       │   ├── UpdateNotificationHelper.java
+│       │   ├── UpdateActionReceiver.java
+│       │   ├── ApkInstaller.java        # download + SHA-256 + instal
+│       │   ├── ReminderWorker.java      # pengingat harian
+│       │   ├── TapakWidget.java         # widget home
+│       │   ├── LiveUpdateManager.java   # wrapper kompatibilitas
+│       │   ├── FirebaseAuthHelper.java
+│       │   └── LoginActivity.java
+│       └── res/
+│           ├── layout/ (activity_main, activity_login, item_activity,
+│           │            dialog_settings, widget_tapak)
+│           ├── values/ (colors, dimens, themes, strings)
+│           ├── drawable/ (liquid glass, stat card, button)
+│           └── xml/ (file_paths, tapak_widget_info)
+├── update.json           # sumber update: versionCode, apk_url, sha256, ...
+├── FEATURES_TAPAK.md     # 30 fitur baru bernomor
+├── FIXES.md              # 24 bug yang diperbaiki
+└── CHANGELOG.md
 ```
 
 ---
 
-## 🚀 Cara Mendapatkan File APK via GitHub Actions
+## 🔄 Cara Update di Dalam Aplikasi (untuk pengguna)
 
-1. *Push* seluruh kode project ke repositori GitHub ini (branch `main` atau `master`).
-2. Buka tab **Actions** di halaman repositori GitHub.
-3. Pilih workflow **Build TAPAK Android APK** yang sedang berjalan atau sudah selesai (tanda centang hijau).
-4. Gulir ke bagian **Artifacts**, lalu unduh paket **`TAPAK-App-Debug`**.
-5. Ekstrak file ZIP tersebut di perangkat Android kamu, lalu instal **`app-debug.apk`**.
+1. Buka TAPAK — bila ada update, muncul dialog atau notifikasi.
+2. Tekan **Download** (atau **Download & Pasang** di dialog).
+3. Izinkan **"Instal aplikasi tak dikenal"** untuk TAPAK bila diminta
+   (Pengaturan → Aplikasi → TAPAK → Instal aplikasi tak dikenal).
+4. APK diunduh ke `Download/TAPAK/`, dicek SHA-256-nya, lalu installer
+   Android terbuka. Selesai — data riwayat tidak hilang.
+
+Notifikasi update juga muncul walau aplikasi tidak dibuka (WorkManager
+memeriksa tiap 6 jam). Tekan **Nanti** untuk mengabaikan versi itu.
+
+## 🚀 Cara Membuat Release (untuk developer)
+
+```bash
+# 1. Naikkan versionCode/versionName di app/build.gradle
+# 2. Commit & push
+git add -A && git commit -m "feat: ..." && git push origin main
+# 3. Buat tag — workflow release.yml jalan otomatis
+git tag v2.0.0
+git push origin v2.0.0
+```
+
+Workflow `release.yml` akan: build APK (signed bila secret
+`KEYSTORE_BASE64` + `KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` diisi;
+bila tidak ada, build debug sebagai fallback), membuat **GitHub Release**
+dengan changelog dari commit sejak tag sebelumnya, mengunggah APK +
+`update.json` (berisi `versionCode`, `versionName`, `apk_url`, `sha256`,
+`min_sdk`, `force_update`), lalu commit `update.json` +
+`releases/tapak-latest.apk` kembali ke `main` (dengan `[skip ci]`).
+
+Tanpa tag, workflow `build-apk.yml` tetap build tiap push ke `main` dan
+memperbarui `update.json` + `releases/tapak-latest.apk`.
+
+> Catatan: `update.json` di repo berisi `sha256: ""` sebagai placeholder
+> sebelum release pertama v2.0.0 — workflow akan mengisinya otomatis.
+> Bila `sha256` kosong, `ApkInstaller` melewati verifikasi hash (dan tetap
+> menginstal dari URL yang sama dengan `update.json`).
 
 ---
 
-## 📱 Catatan Penggunaan di Perangkat Android
+## 📱 Catatan Penggunaan
 
-* **Izin Lokasi & Internet:** Pastikan izin **Lokasi (GPS)** dan **Internet** diaktifkan agar titik koordinat serta ubin peta OpenStreetMap dapat dimuat dengan baik.
-* **Android Versi Terbaru:** Untuk pelacakan yang lebih stabil saat layar mati/latar belakang, atur izin lokasi aplikasi ke **Izinkan sepanjang waktu** (*Allow all the time*) pada pengaturan perangkat jika diperlukan.
-
----
+* **Izin:** Lokasi (GPS), Notifikasi (Android 13+), dan "Instal aplikasi tak
+  dikenal" untuk update in-app. Untuk pelacakan stabil saat layar mati, atur
+  izin lokasi ke **Izinkan sepanjang waktu** bila diperlukan.
+* **Pengaturan:** tombol ⚙️ di header — suara, auto-pause, hemat baterai,
+  mode malam peta, pengingat, unit, berat badan, target, backup/restore,
+  impor GPX, ekspor CSV, logout.
 
 ## ⚙️ Parameter yang Mudah Disesuaikan
 
-* **Target Jarak Mingguan:** Ubah konstanta `WEEKLY_GOAL_KM` di dalam `MainActivity.java`.
-* **Interval Pembaruan GPS:** Sesuaikan nilai `minTimeMs` dan `minDistanceM` pada pemanggilan `requestLocationUpdates(...)` di `MainActivity.java`.
-* **Nama Paket Aplikasi:** Ubah `applicationId` pada file `app/build.gradle` jika ingin membuat varian paket sendiri.
-
----
+* **Target mingguan:** konstanta `WEEKLY_GOAL_KM` di `MainActivity.java`
+  (target harian/bulanan di Pengaturan aplikasi).
+* **Interval GPS:** di `MainActivity.startLocationUpdates` (default 1 dtk/2 m,
+  hemat baterai 5 dtk/10 m).
+* **Interval cek update:** `UpdateCheckWorker` (default 6 jam).
+* **Nama paket:** `applicationId` di `app/build.gradle`.

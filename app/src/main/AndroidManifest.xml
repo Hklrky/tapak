@@ -9,6 +9,19 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Baru v2.0: instal update dari dalam aplikasi + pengingat + kamera -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -16,7 +29,7 @@
         android:icon="@drawable/ic_apps"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MaterialComponents.Light.NoActionBar">
+        android:theme="@style/Theme.Tapak">
 
         <activity
             android:name=".LoginActivity"
@@ -34,6 +47,40 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
+
+        <!-- FileProvider: instal APK update + bagikan GPX/CSV/PNG/backup -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.tapak.tracker.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Aksi notifikasi update (Download / Nanti) -->
+        <receiver
+            android:name=".UpdateActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.tapak.tracker.ACTION_DOWNLOAD_UPDATE" />
+                <action android:name="com.tapak.tracker.ACTION_LATER_UPDATE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Widget home -->
+        <receiver
+            android:name=".TapakWidget"
+            android:exported="false"
+            android:label="TAPAK">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tapak_widget_info" />
+        </receiver>
 
     </application>
 

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dialog pengaturan TAPAK v2.0 (dipakai MainActivity.showSettingsDialog). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <CheckBox
+            android:id="@+id/cbVoice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Suara / voice feedback tiap km" />
+
+        <CheckBox
+            android:id="@+id/cbAutoPause"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Auto-pause saat berhenti 10 detik" />
+
+        <CheckBox
+            android:id="@+id/cbBattery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hemat baterai (GPS 5 dtk / 10 m)" />
+
+        <CheckBox
+            android:id="@+id/cbNightMap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mode malam peta" />
+
+        <CheckBox
+            android:id="@+id/cbReminder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pengingat olahraga harian (07.00)" />
+
+        <CheckBox
+            android:id="@+id/cbImperial"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Unit imperial (mil, bukan km)" />
+
+        <EditText
+            android:id="@+id/etWeight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Berat badan (kg) — untuk kalori akurat"
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/etDailyGoal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Target harian (km)"
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/etMonthlyGoal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Target bulanan (km)"
+            android:inputType="numberDecimal" />
+
+        <Button
+            android:id="@+id/btnBackup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="💾 Backup Riwayat (JSON)" />
+
+        <Button
+            android:id="@+id/btnRestore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="♻️ Restore Riwayat (JSON)" />
+
+        <Button
+            android:id="@+id/btnImportGpx"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🗺️ Impor GPX" />
+
+        <Button
+            android:id="@+id/btnExportCsv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📊 Ekspor Semua ke CSV" />
+
+        <Button
+            android:id="@+id/btnLogout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🚪 Keluar (Logout)" />
+    </LinearLayout>
+</ScrollView>
