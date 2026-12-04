@@ -5,8 +5,12 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+# v2.1.0: workflow ini HANYA build + verifikasi. APK tidak lagi di-commit
+# ke repo (tidak ada folder releases/); rilis resmi hanya lewat tag +
+# release.yml ke GitHub Releases. APK build ini tersedia sebagai workflow
+# artifact untuk dicek, lalu hilang bersama run-nya.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -81,7 +85,7 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           gradle clean assembleRelease --no-daemon
 
-      - name: Verify APK, Copy to Repo, Generate update.json & Extract SHA-1 & SHA-256
+      - name: Verify APK & Extract SHA-1 & SHA-256
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
 
@@ -104,67 +108,33 @@ jobs:
             echo "apksigner tidak tersedia di PATH — verifikasi tanda tangan dilewati."
           fi
 
-          mkdir -p releases
-          FINAL_APK="releases/tapak-latest.apk"
-          cp "$APK_PATH" "$FINAL_APK"
-
           VERSION_CODE=$(grep -E "versionCode[[:space:]]+[0-9]+" app/build.gradle | head -n 1 | grep -oE "[0-9]+" || echo "1")
           VERSION_NAME=$(grep -E "versionName[[:space:]]+['\"][^'\"]+['\"]" app/build.gradle | head -n 1 | sed -E "s/.*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/" || echo "1.0")
-          LAST_COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
-          BRANCH_NAME="${GITHUB_REF_NAME:-main}"
-          REPO_SLUG="${GITHUB_REPOSITORY}"
-          APK_DIRECT_URL="https://raw.githubusercontent.com/${REPO_SLUG}/${BRANCH_NAME}/${FINAL_APK}"
+          FILE_SHA256=$(sha256sum "$APK_PATH" | cut -d' ' -f1)
 
-          # SHA-256 FILE apk (bukan sertifikat) — dipakai ApkInstaller untuk
-          # verifikasi sebelum instal. v2.0: update.json punya field baru.
-          FILE_SHA256=$(sha256sum "$FINAL_APK" | cut -d' ' -f1)
-          cat <<EOF > update.json
-          {
-            "versionCode": ${VERSION_CODE},
-            "versionName": "${VERSION_NAME}",
-            "changelog": "${LAST_COMMIT_MSG}",
-            "apkUrl": "${APK_DIRECT_URL}",
-            "apk_url": "${APK_DIRECT_URL}",
-            "sha256": "${FILE_SHA256}",
-            "minSdk": 26,
-            "min_sdk": 26,
-            "forceUpdate": false,
-            "force_update": false
-          }
-          EOF
-
-          CERT_INFO=$(keytool -list -printcert -jarfile "$FINAL_APK" 2>&1 || true)
+          CERT_INFO=$(keytool -list -printcert -jarfile "$APK_PATH" 2>&1 || true)
           SHA1_VALUE=$(echo "$CERT_INFO" | grep -iE "SHA1|SHA-1" | head -n 1 | cut -d':' -f2- | xargs)
           SHA256_VALUE=$(echo "$CERT_INFO" | grep -iE "SHA256|SHA-256" | head -n 1 | cut -d':' -f2- | xargs)
 
-          echo "APK File: $FINAL_APK"
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+          echo "APK File: $APK_PATH"
           echo "SHA-1: ${SHA1_VALUE:-Tidak ditemukan}"
           echo "SHA-256: ${SHA256_VALUE:-Tidak ditemukan}"
           echo "SHA-256 file: ${FILE_SHA256}"
 
           {
-            echo "### Android Signing Fingerprints & Auto-Update"
-            echo "- **APK:** \`$FINAL_APK\`"
-            echo "- **Direct APK URL:** ${APK_DIRECT_URL}"
+            echo "### Android Signing Fingerprints & Build"
+            echo "- **APK:** \`$APK_PATH\` (tersedia sebagai workflow artifact, tidak di-commit ke repo)"
             echo "- **Version:** \`v${VERSION_NAME} (code ${VERSION_CODE})\`"
             echo "- **SHA-1:** \`${SHA1_VALUE:-Tidak ditemukan}\`"
             echo "- **SHA-256:** \`${SHA256_VALUE:-Tidak ditemukan}\`"
+            echo "- **SHA-256 file:** \`${FILE_SHA256}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit APK & update.json to Repository
-        run: |
-          COMMIT_MSG=$(git log -1 --pretty=%s || true)
-          if echo "$COMMIT_MSG" | grep -q "\[skip ci\]"; then
-            echo "Melewati commit ulang pada bot commit."
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add releases/tapak-latest.apk update.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: publish APK & update.json [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo "Tidak ada perubahan untuk di-commit."
-          fi
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tapak-apk
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
+          retention-days: 14

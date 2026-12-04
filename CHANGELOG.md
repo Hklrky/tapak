@@ -1,5 +1,47 @@
 # Changelog TAPAK
 
+## v2.1.0 — 2026-12-05 (versionCode 7)
+
+Tampilan hidup + rilis otomatis ke GitHub Releases (permintaan user):
+
+- **Tampilan aplikasi tidak lagi kaku.** Layar login: latar gradient
+  beranimasi halus, bola logo mengambang naik-turun, kartu login meluncur
+  masuk (slide + fade), semua tombol utama punya efek tekan (mengecil
+  sedikit saat ditekan), transisi geser halus ke halaman utama. Layar
+  utama: kartu statistik lebih membulat + bayangan lembut, animasi masuk
+  bertahap saat dibuka (header → kartu waktu → kartu jarak → baris pace →
+  tombol MULAI), angka jarak berubah mulus (hitung naik, bukan lompat),
+  tombol MULAI berubah warna dengan transisi halus (hijau ↔ oranye),
+  pindah tab Rekam/Linimasa dengan fade, ganti mode Lari/Gowes/Jalan
+  memberi denyut kecil, item riwayat masuk satu per satu. Semua animasi
+  memakai API Android standar (`UiAnimations.java`, `res/anim/`) — tanpa
+  dependensi baru, tanpa mengubah logika GPS/perekaman/login. Penanganan
+  WindowInsets edge-to-edge dari v2.0.2 tetap dipertahankan.
+- **Website ikut berubah** (`website/`): bahasa desain sama dengan aplikasi
+  — hero dengan glow bergerak, mockup HP mengambang, pin peta berdenyut,
+  kartu membulat + naik saat disentuh, animasi masuk saat di-scroll
+  (IntersectionObserver). Info rilis di landing page kini **otomatis**
+  dari GitHub API (`/repos/Hklrky/tapak/releases/latest`): nomor versi,
+  tanggal rilis, dan tombol unduh APK mengikuti rilis terbaru — dengan
+  fallback statis bila API gagal/offline. Ditambah `website/.htaccess`
+  supaya `/privacy` dan `/terms` (tanpa `.html`, seperti di form OAuth)
+  bisa dibuka di hosting statis cPanel, plus panduan verifikasi domain di
+  Google Search Console (DNS TXT via Zone Editor, tunggu 24 jam sebelum
+  minta verifikasi ulang branding).
+- **Rilis otomatis ke GitHub Releases — bukan folder release di repo.**
+  `release.yml`: tag `v*.*.*` → build APK release → GitHub Release berisi
+  APK + `update.json` sebagai asset, release notes diambil dari seksi versi
+  ini di CHANGELOG.md (fallback: daftar commit). `build-apk.yml` (push ke
+  main) kini hanya build + verifikasi + upload APK sebagai workflow
+  artifact — tanpa commit apa pun ke repo. `UpdateChecker.java`: sumber
+  utama update menjadi asset `update.json` di rilis terbaru
+  (`.../releases/latest/download/update.json`), fallback tetap GitHub
+  Releases API. Folder `releases/` dan file `update.json` di root repo
+  **dihapus** — APK tidak lagi disimpan di repo.
+- **Cara rilis baru:** cukup buat tag (`git tag v2.1.0 && git push origin
+  v2.1.0`) — sisanya otomatis. Tag v2.1.0 sengaja belum dibuat di commit
+  ini; user yang membuat tag saat siap.
+
 ## v2.0.2 — 2026-12-05 (versionCode 6)
 
 Tampilan responsif + Google Login (laporan user dari HP, 12.27 WIB):

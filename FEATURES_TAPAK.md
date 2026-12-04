@@ -1,7 +1,22 @@
 # TAPAK v2.0 — 30 Fitur Baru
 
 Semua fitur di bawah ini benar-benar ada di kode (bukan hanya daftar).
-Versi: **2.0.2** (versionCode 6). Fitur lama v1.3 tetap ada.
+Versi: **2.1.0** (versionCode 7). Fitur lama v1.3 tetap ada.
+
+## v2.1.0 — tampilan hidup & rilis otomatis ke GitHub Releases (2026-12-05)
+
+- Tampilan hidup: login dengan gradient beranimasi + logo mengambang +
+  kartu meluncur masuk + efek tekan tombol; layar utama dengan animasi
+  masuk bertahap, angka jarak berubah mulus, warna tombol MULAI bertransisi
+  halus, pindah tab dengan fade, item riwayat masuk satu per satu
+  (`UiAnimations.java`, `res/anim/`).
+- Website ikut berubah: animasi masuk saat di-scroll, hero glow bergerak,
+  mockup HP mengambang; info rilis otomatis dari GitHub Releases API
+  (versi + tanggal + tombol unduh), fallback statis bila offline.
+- Rilis otomatis: tag `v*.*.*` → GitHub Release (APK + `update.json`
+  sebagai asset, notes dari CHANGELOG.md); APK tidak lagi disimpan di repo
+  (folder `releases/` + `update.json` root dihapus); `UpdateChecker`
+  membaca asset `update.json` di rilis terbaru, fallback Releases API.
 
 ## v2.0.2 — tampilan responsif & Google Login (2026-12-05)
 
@@ -15,7 +30,7 @@ Versi: **2.0.2** (versionCode 6). Fitur lama v1.3 tetap ada.
 
 | # | Fitur | File implementasi |
 |---|-------|-------------------|
-| 1 | Update checker realtime — cek `update.json` saat aplikasi dibuka + WorkManager tiap 6 jam, fallback GitHub Releases API | `UpdateChecker.java`, `UpdateCheckWorker.java` |
+| 1 | Update checker realtime — cek asset `update.json` di GitHub Release terbaru saat aplikasi dibuka + WorkManager tiap 6 jam, fallback GitHub Releases API | `UpdateChecker.java`, `UpdateCheckWorker.java` |
 | 2 | Download & install update di dalam APK — DownloadManager, progres di notifikasi, verifikasi SHA-256 file, instal via FileProvider | `ApkInstaller.java` |
 | 3 | Notifikasi global update — NotificationChannel, muncul walau aplikasi ditutup, tombol Download / Nanti | `UpdateNotificationHelper.java`, `UpdateActionReceiver.java` |
 | 4 | Pause / resume aktivitas (tombol JEDA / LANJUT, waktu dijeda dengan benar) | `MainActivity.java` (`pauseTracking`/`resumeTracking`) |

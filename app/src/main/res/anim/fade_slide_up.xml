@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAPAK v2.1.0 — masuk dari bawah (naik 40dp + fade). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/decelerate_interpolator">
+    <translate
+        android:duration="350"
+        android:fromYDelta="40dp"
+        android:toYDelta="0dp" />
+    <alpha
+        android:duration="350"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>

@@ -1,0 +1,13 @@
+# TAPAK website — Apache/cPanel (tapak.bayarkuy.web.id)
+# Tujuan: URL tanpa ekstensi (/privacy, /terms) yang dipakai di form
+# OAuth consent screen Google harus bisa dibuka, padahal file statisnya
+# bernama privacy.html / terms.html. Tanpa aturan ini, /privacy (tanpa
+# .html) akan 404 di hosting statis cPanel — dan Google menolak verifikasi
+# branding karena privacy policy "unresponsive".
+# Catatan: JANGAN paksa HTTPS di sini — SSL subdomain belum tentu aktif
+# saat pertama kali di-upload; biarkan cPanel/Cloudflare yang mengatur.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^privacy/?$ privacy.html [L]
+    RewriteRule ^terms/?$ terms.html [L]
+</IfModule>

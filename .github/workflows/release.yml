@@ -1,10 +1,12 @@
 name: Release TAPAK APK
 
-# Cara pakai: git tag v2.0.0 && git push origin v2.0.0
-# Workflow ini build APK, buat GitHub Release otomatis (dengan changelog
-# dari commit sejak tag sebelumnya), upload APK + update.json yang
-# digenerate otomatis (versionCode/versionName/sha256/apk_url), lalu
-# commit update.json + releases/tapak-latest.apk kembali ke main.
+# Cara pakai: git tag v2.1.0 && git push origin v2.1.0
+# Workflow ini build APK release, lalu membuat GitHub Release otomatis:
+# APK + update.json (versionCode/versionName/sha256/apk_url) sebagai asset,
+# release notes diambil dari CHANGELOG.md seksi versi itu (fallback: daftar
+# commit sejak tag sebelumnya). APK TIDAK PERNAH di-commit ke repo lagi —
+# tidak ada folder releases/ di repo; sumber update aplikasi adalah asset
+# update.json di GitHub Release (lihat UpdateChecker.java).
 # Keystore WAJIB dari secret KEYSTORE_BASE64 (+ KEYSTORE_PASSWORD,
 # KEY_ALIAS, KEY_PASSWORD) — bila secret kosong, workflow GAGAL dengan
 # pesan jelas. Jangan pernah membuat keystore acak di runner: sertifikat
@@ -98,23 +100,37 @@ jobs:
           FILE_SHA256=$(sha256sum "$APK_PATH" | cut -d' ' -f1)
           APK_NAME="tapak-v${VERSION_NAME}.apk"
           cp "$APK_PATH" "$APK_NAME"
-          mkdir -p releases
-          cp "$APK_PATH" releases/tapak-latest.apk
+          # update.json menunjuk ke asset rilis ini (bukan ke file di repo).
           APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}"
-          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
-          if [ -n "$PREV_TAG" ]; then
-            CHANGELOG=$(git log "${PREV_TAG}..${TAG}" --pretty=format:'- %s' | head -n 50)
-          else
-            CHANGELOG=$(git log --pretty=format:'- %s' | head -n 50)
+          # Release notes: utamakan seksi versi ini di CHANGELOG.md,
+          # fallback ke daftar commit sejak tag sebelumnya.
+          NOTES=$(python3 - "$VERSION_NAME" <<'PY'
+          import re, sys
+          vn = sys.argv[1]
+          try:
+              text = open("CHANGELOG.md", encoding="utf-8").read()
+          except FileNotFoundError:
+              print("")
+              raise SystemExit
+          m = re.search(r"^## v" + re.escape(vn) + r"\b.*?(?=^## v|\Z)", text,
+                        re.M | re.S)
+          print(m.group(0).strip() if m else "")
+          PY
+          )
+          if [ -z "$NOTES" ]; then
+            PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
+            if [ -n "$PREV_TAG" ]; then
+              NOTES=$(git log "${PREV_TAG}..${TAG}" --pretty=format:'- %s' | head -n 50)
+            else
+              NOTES=$(git log --pretty=format:'- %s' | head -n 50)
+            fi
+            NOTES="## TAPAK v${VERSION_NAME}\n\n${NOTES}"
           fi
           {
-            echo "## TAPAK v${VERSION_NAME}"
-            echo ""
-            echo "$CHANGELOG"
-            echo ""
+            printf '%s\n\n' "$NOTES"
             echo "SHA-256: \`$FILE_SHA256\`"
           } > RELEASE_NOTES.md
-          python3 - "$VERSION_CODE" "$VERSION_NAME" "$CHANGELOG" "$APK_URL" "$FILE_SHA256" <<'PY'
+          python3 - "$VERSION_CODE" "$VERSION_NAME" "$NOTES" "$APK_URL" "$FILE_SHA256" <<'PY'
           import json, sys
           vc, vn, log, url, sha = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
           data = {
@@ -140,16 +156,3 @@ jobs:
             update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Commit update.json & latest APK to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout main 2>/dev/null || git checkout -b main
-          git add update.json releases/tapak-latest.apk || true
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: publish TAPAK ${GITHUB_REF_NAME} APK & update.json [skip ci]"
-            git push origin main
-          else
-            echo "Tidak ada perubahan untuk di-commit."
-          fi

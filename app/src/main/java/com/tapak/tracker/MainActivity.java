@@ -1,6 +1,7 @@
 package com.tapak.tracker;
 
 import android.Manifest;
+import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
@@ -137,6 +138,9 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private long lastMoveMs = 0L;
     private boolean autoPaused = false;
     private String pendingPhotoUri = "";
+    // v2.1.0: animasi angka jarak yang mulus.
+    private double lastShownDistKm = -1;
+    private ValueAnimator distanceAnimator;
 
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private List<ActivityModel> activityList = new ArrayList<>();
@@ -218,6 +222,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         setupMap();
         loadActivities();
         setupListeners();
+        playEntranceAnimations();
         checkLocationPermission();
         requestNotificationPermission();
 
@@ -420,6 +425,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             layoutFeed.setVisibility(View.GONE);
             btnTabRecord.setTextColor(Color.parseColor("#A3E635"));
             btnTabFeed.setTextColor(Color.parseColor("#94A3B8"));
+            // v2.1.0: pindah tab dengan fade + naik halus, bukan muncul tiba-tiba.
+            UiAnimations.fadeSlideIn(layoutRecord, 0);
         });
 
         btnTabFeed.setOnClickListener(v -> {
@@ -427,8 +434,15 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             layoutFeed.setVisibility(View.VISIBLE);
             btnTabFeed.setTextColor(Color.parseColor("#A3E635"));
             btnTabRecord.setTextColor(Color.parseColor("#94A3B8"));
+            UiAnimations.fadeSlideIn(layoutFeed, 0);
             updateWeeklyGoalUI();
         });
+
+        // v2.1.0: ganti mode olahraga memberi denyut kecil pada kartu Rekam.
+        if (rgSportType != null) {
+            rgSportType.setOnCheckedChangeListener((group, checkedId) ->
+                    UiAnimations.pulse(findViewById(R.id.cardScroll)));
+        }
 
         if (etSearch != null) {
             etSearch.addTextChangedListener(new TextWatcher() {
@@ -476,8 +490,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         lastSplitKm = 0.0;
         announcedKm = 0;
         lastMoveMs = System.currentTimeMillis();
-        btnStartPause.setText("JEDA");
-        btnStartPause.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#F59E0B")));
+        setStartButtonState("JEDA", "#F59E0B");
         btnFinish.setVisibility(View.VISIBLE);
         timerHandler.post(timerRunnable);
         UpdateNotificationHelper.showTrackingNotification(this, "Merekam… 0.00 km");
@@ -492,8 +505,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         isPaused = true;
         autoPaused = auto;
         updateLiveStatsUI();
-        btnStartPause.setText("LANJUT");
-        btnStartPause.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#22C55E")));
+        setStartButtonState("LANJUT", "#22C55E");
         timerHandler.removeCallbacks(timerRunnable);
         if (auto) Toast.makeText(this, "Auto-pause: kamu berhenti bergerak.", Toast.LENGTH_SHORT).show();
     }
@@ -503,8 +515,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         autoPaused = false;
         segmentStartRealtimeMs = SystemClock.elapsedRealtime();
         lastMoveMs = System.currentTimeMillis();
-        btnStartPause.setText("JEDA");
-        btnStartPause.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#F59E0B")));
+        setStartButtonState("JEDA", "#F59E0B");
         timerHandler.post(timerRunnable);
     }
 
@@ -678,7 +689,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
         double distKm = totalDistanceMeters / 1000.0;
         double displayDist = settings.isImperial() ? settings.toDisplayDistance(distKm) : distKm;
-        tvDistance.setText(String.format(Locale.US, "%.2f", displayDist));
+        animateDistanceTo(displayDist);
         String pace = StatsCalculator.formatPace(elapsedSeconds, distKm);
         tvPace.setText(pace);
 
@@ -706,6 +717,49 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                             displayDist, settings.distanceUnit(),
                             StatsCalculator.formatDuration(elapsedSeconds), pace));
         }
+    }
+
+    /** v2.1.0: animasi masuk bertahap + efek tekan pada tombol utama. */
+    private void playEntranceAnimations() {
+        UiAnimations.fadeSlideDown(findViewById(R.id.headerLayout), 0);
+        UiAnimations.fadeSlideIn(findViewById(R.id.cardTime), 100);
+        UiAnimations.fadeSlideIn(findViewById(R.id.cardDistance), 180);
+        UiAnimations.fadeSlideIn(findViewById(R.id.statRow2), 260);
+        UiAnimations.fadeSlideIn(btnStartPause, 340);
+        UiAnimations.pressScale(btnStartPause);
+        UiAnimations.pressScale(btnFinish);
+        UiAnimations.pressScale(btnTabRecord);
+        UiAnimations.pressScale(btnTabFeed);
+    }
+
+    /** v2.1.0: teks + warna tombol MULAI/JEDA/LANJUT berubah dengan transisi halus. */
+    private void setStartButtonState(String text, String colorHex) {
+        if (btnStartPause == null) return;
+        btnStartPause.setText(text);
+        UiAnimations.animateButtonTint(btnStartPause, colorHex);
+    }
+
+    /** v2.1.0: angka jarak berubah mulus (hitung naik), bukan lompat tiap detik. */
+    private void animateDistanceTo(double targetKm) {
+        if (tvDistance == null) return;
+        if (lastShownDistKm < 0) {
+            lastShownDistKm = targetKm;
+            tvDistance.setText(String.format(Locale.US, "%.2f", targetKm));
+            return;
+        }
+        if (Math.abs(targetKm - lastShownDistKm) < 0.0005) return;
+        if (distanceAnimator != null) distanceAnimator.cancel();
+        final double from = lastShownDistKm;
+        distanceAnimator = ValueAnimator.ofFloat((float) from, (float) targetKm);
+        distanceAnimator.setDuration(350);
+        distanceAnimator.addUpdateListener(a -> {
+            if (tvDistance != null) {
+                tvDistance.setText(String.format(Locale.US, "%.2f",
+                        (double) (Float) a.getAnimatedValue()));
+            }
+        });
+        distanceAnimator.start();
+        lastShownDistKm = targetKm;
     }
 
     private int calculateCalories(double distKm) {
@@ -1134,8 +1188,8 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         tvSpeed.setText("0.0 km/jam");
         tvEta.setText("ETA target: -");
         tvSplit.setText("Split: - (selesai tiap 1 km)");
-        btnStartPause.setText("MULAI");
-        btnStartPause.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#22C55E")));
+        setStartButtonState("MULAI", "#22C55E");
+        lastShownDistKm = -1;
         btnFinish.setVisibility(View.GONE);
     }
 

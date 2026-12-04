@@ -11,12 +11,13 @@ tanpa API peta berbayar, dan **update otomatis di dalam aplikasi**.
 
 ## ✨ Fitur Utama v2.0
 
-* **🔔 Update otomatis + notifikasi global:** aplikasi memeriksa `update.json`
-  saat dibuka dan tiap 6 jam via WorkManager (walau aplikasi ditutup). Bila ada
-  versi baru, muncul notifikasi dengan tombol **Download** / **Nanti**.
-  Download memakai DownloadManager, APK diverifikasi **SHA-256** dari
-  `update.json`, lalu dipasang lewat FileProvider — tanpa buka browser.
-  Fallback: GitHub Releases API bila `update.json` tidak bisa dibaca.
+* **🔔 Update otomatis + notifikasi global:** aplikasi memeriksa asset
+  `update.json` di GitHub Release terbaru saat dibuka dan tiap 6 jam via
+  WorkManager (walau aplikasi ditutup). Bila ada versi baru, muncul
+  notifikasi dengan tombol **Download** / **Nanti**. Download memakai
+  DownloadManager, APK diverifikasi **SHA-256** dari `update.json`, lalu
+  dipasang lewat FileProvider — tanpa buka browser. Fallback: GitHub
+  Releases API bila `update.json` tidak bisa dibaca.
   FCM sengaja tidak dipakai: cek berkala (pull) sudah cukup dan tanpa server.
 * **⏸️ Pause / resume & auto-pause:** tombol JEDA/LANJUT, auto-pause bila
   berhenti 10 detik, lanjut otomatis saat bergerak lagi.
@@ -86,7 +87,7 @@ tapak/
 │       │   ├── ShareHelper.java         # bagikan via FileProvider
 │       │   ├── SettingsManager.java     # semua preferensi
 │       │   ├── PaceChartView.java       # grafik pace & elevasi
-│       │   ├── UpdateChecker.java       # cek update.json / Releases API
+│       │   ├── UpdateChecker.java       # cek asset update.json di Release terbaru / Releases API
 │       │   ├── UpdateCheckWorker.java   # WorkManager 6 jam
 │       │   ├── UpdateNotificationHelper.java
 │       │   ├── UpdateActionReceiver.java
@@ -102,9 +103,8 @@ tapak/
 │           ├── values/ (colors, dimens, themes, strings)
 │           ├── drawable/ (liquid glass, stat card, button)
 │           └── xml/ (file_paths, tapak_widget_info)
-├── update.json           # sumber update: versionCode, apk_url, sha256, ...
 ├── FEATURES_TAPAK.md     # 30 fitur baru bernomor
-├── FIXES.md              # 28 bug yang diperbaiki (24 di v2.0.0 + 4 di v2.0.1)
+├── FIXES.md              # 32 bug yang diperbaiki
 └── CHANGELOG.md
 ```
 
@@ -129,25 +129,25 @@ memeriksa tiap 6 jam). Tekan **Nanti** untuk mengabaikan versi itu.
 # 2. Commit & push
 git add -A && git commit -m "feat: ..." && git push origin main
 # 3. Buat tag — workflow release.yml jalan otomatis
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
 Workflow `release.yml` akan: build APK release (ditandatangani keystore
 dari secret — bila secret belum diisi workflow GAGAL dengan pesan jelas,
-bukan diam-diam memakai keystore acak), membuat **GitHub Release**
-dengan changelog dari commit sejak tag sebelumnya, mengunggah APK +
-`update.json` (berisi `versionCode`, `versionName`, `apk_url`, `sha256`,
-`min_sdk`, `force_update`), lalu commit `update.json` +
-`releases/tapak-latest.apk` kembali ke `main` (dengan `[skip ci]`).
+bukan diam-diam memakai keystore acak), membuat **GitHub Release** dengan
+release notes dari seksi versi itu di `CHANGELOG.md` (fallback: daftar
+commit sejak tag sebelumnya), dan mengunggah APK + `update.json` (berisi
+`versionCode`, `versionName`, `apk_url`, `sha256`, `min_sdk`,
+`force_update`) sebagai **asset rilis**. APK tidak pernah di-commit ke
+repo — tidak ada lagi folder `releases/` atau `update.json` di repo.
 
-Tanpa tag, workflow `build-apk.yml` tetap build tiap push ke `main` dan
-memperbarui `update.json` + `releases/tapak-latest.apk`.
+Tanpa tag, workflow `build-apk.yml` tetap build tiap push ke `main`
+(verifikasi + APK sebagai workflow artifact saja, tanpa commit apa pun).
 
-> Catatan: `update.json` di repo berisi `sha256: ""` sebagai placeholder
-> sebelum release pertama v2.0.0 — workflow akan mengisinya otomatis.
-> Bila `sha256` kosong, `ApkInstaller` melewati verifikasi hash (dan tetap
-> menginstal dari URL yang sama dengan `update.json`).
+> Catatan: aplikasi memeriksa update dari asset `update.json` di GitHub
+> Release terbaru. Bila `sha256` kosong, `ApkInstaller` melewati
+> verifikasi hash.
 
 ---
 

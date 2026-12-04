@@ -6,7 +6,7 @@
     android:id="@+id/loginRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/tapak_bg"
+    android:background="@drawable/bg_login_animated"
     android:fillViewport="true">
 
     <LinearLayout
@@ -19,10 +19,21 @@
         android:orientation="vertical"
         android:padding="22dp">
 
+        <!-- v2.1.0: bola logo mengambang (animasi naik-turun di LoginActivity) -->
+        <View
+            android:id="@+id/logoOrb"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_logo_orb"
+            android:elevation="8dp" />
+
         <TextView
             android:id="@+id/tvLogoTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:text="TAPAK."
             android:textColor="@color/tapak_accent"
             android:textSize="32sp"

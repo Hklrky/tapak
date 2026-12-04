@@ -2,6 +2,7 @@ package com.tapak.tracker;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.drawable.AnimationDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -139,10 +140,30 @@ public class LoginActivity extends AppCompatActivity {
             btnGoogleHelp = findViewById(R.id.btnGoogleHelp);
             progressAuth = findViewById(R.id.progressAuth);
 
+            // v2.1.0: latar gradient beranimasi + logo mengambang + kartu meluncur masuk.
+            try {
+                View loginRoot = findViewById(R.id.loginRoot);
+                if (loginRoot != null && loginRoot.getBackground() instanceof AnimationDrawable) {
+                    AnimationDrawable animBg = (AnimationDrawable) loginRoot.getBackground();
+                    animBg.setEnterFadeDuration(1500);
+                    animBg.setExitFadeDuration(1500);
+                    animBg.start();
+                }
+            } catch (Exception ignored) {
+            }
+            UiAnimations.floatLoop(findViewById(R.id.logoOrb), 8f, 2600);
+            UiAnimations.floatLoop(findViewById(R.id.tvLogoTitle), 5f, 3000);
             if (glassCard != null) {
                 glassCard.setAlpha(0f);
-                glassCard.animate().alpha(1f).setDuration(350).start();
+                glassCard.setTranslationY(60f);
+                glassCard.animate().alpha(1f).translationY(0f)
+                        .setStartDelay(120).setDuration(500)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                        .start();
             }
+            UiAnimations.pressScale(btnGoogleSignIn);
+            UiAnimations.pressScale(btnLoginEmail);
+            UiAnimations.pressScale(btnRegisterEmail);
 
             try {
                 authHelper = new FirebaseAuthHelper(this);
@@ -280,6 +301,8 @@ public class LoginActivity extends AppCompatActivity {
             Intent intent = new Intent(LoginActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
+            // v2.1.0: transisi halus masuk ke halaman utama.
+            overridePendingTransition(R.anim.slide_in_right, R.anim.fade_out);
             finish();
         } catch (Exception e) {
             isNavigatingToMain = false;

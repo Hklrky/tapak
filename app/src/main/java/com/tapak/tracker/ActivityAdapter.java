@@ -28,6 +28,8 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
     private final OnActivityActionListener listener;
     private String query = "";
     private String sportFilter = ""; // "" = semua, atau "Lari"/"Gowes"/"Jalan"
+    // v2.1.0: animasi masuk item riwayat (hanya sekali per posisi).
+    private int lastAnimatedPosition = -1;
 
     public interface OnActivityActionListener {
         void onKudosClick(int position);
@@ -96,6 +98,14 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        // v2.1.0: item riwayat masuk dengan fade + naik halus (sekali per posisi).
+        if (position > lastAnimatedPosition) {
+            lastAnimatedPosition = position;
+            holder.itemView.setAlpha(0f);
+            holder.itemView.setTranslationY(24f);
+            holder.itemView.animate().alpha(1f).translationY(0f).setDuration(320)
+                    .setStartDelay(Math.min(position * 40L, 240L)).start();
+        }
         ActivityModel item = shownList.get(position);
         holder.tvTitle.setText(item.title != null ? item.title : "Aktivitas");
         holder.tvDate.setText(item.date != null ? item.date : "");

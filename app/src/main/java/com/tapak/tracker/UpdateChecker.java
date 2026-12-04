@@ -26,8 +26,11 @@ import java.util.concurrent.Executors;
  *   sekarang ada NOTIFIKASI GLOBAL (channel update) dengan tombol Download /
  *   Nanti, download di dalam aplikasi + verifikasi SHA-256, dan pengecekan
  *   berkala via WorkManager (UpdateCheckWorker, tiap 6 jam).
- * - Sumber utama: update.json di repo (raw.githubusercontent.com). Fallback:
- *   GitHub Releases API https://api.github.com/repos/Hklrky/tapak/releases/latest
+ * - v2.1.0: sumber utama update.json adalah ASSET di GitHub Release terbaru
+ *   (https://github.com/Hklrky/tapak/releases/latest/download/update.json)
+ *   — APK tidak lagi disimpan di repo, jadi tidak ada lagi update.json di
+ *   root repo. Fallback: GitHub Releases API
+ *   https://api.github.com/repos/Hklrky/tapak/releases/latest
  *   (tag_name -> versionName, body -> changelog, assets -> apk_url).
  * - Mendukung force_update: bila true, dialog tidak bisa ditutup tanpa update.
  * - Versi yang sudah ditekan "Nanti" tidak ditampilkan lagi (SettingsManager).
@@ -40,7 +43,7 @@ import java.util.concurrent.Executors;
 public class UpdateChecker {
 
     public static final String UPDATE_JSON_URL =
-            "https://raw.githubusercontent.com/Hklrky/tapak/main/update.json";
+            "https://github.com/Hklrky/tapak/releases/latest/download/update.json";
     public static final String RELEASES_API_URL =
             "https://api.github.com/repos/Hklrky/tapak/releases/latest";
 
@@ -121,7 +124,7 @@ public class UpdateChecker {
         }
     }
 
-    /** Coba update.json dulu, fallback ke Releases API. Kembalikan null bila gagal. */
+    /** Coba asset update.json di rilis terbaru dulu, fallback ke Releases API. Kembalikan null bila gagal. */
     public UpdateInfo fetchUpdateInfo() {
         UpdateInfo fromJson = fetchFromUrl(UPDATE_JSON_URL, false);
         if (fromJson != null && fromJson.versionCode > 0) return fromJson;

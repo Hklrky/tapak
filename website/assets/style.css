@@ -211,3 +211,48 @@ footer.site { border-top: 1px solid var(--border); padding: 36px 0; color: var(-
   .download-box { padding: 28px 20px; }
   .phone { width: 260px; }
 }
+
+/* ---------- v2.1.0: hidup & luwes (samakan dengan aplikasi) ---------- */
+@keyframes heroGlow {
+  0%, 100% { background-position: 0% 0%, 100% 100%, 0% 0%; }
+  50% { background-position: 30% 20%, 70% 80%, 0% 0%; }
+}
+.hero {
+  background-size: 160% 160%, 160% 160%, 100% 100%;
+  animation: heroGlow 14s ease-in-out infinite;
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.phone { animation: floaty 5s ease-in-out infinite; }
+@keyframes pinPulse {
+  0% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  70% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 0 14px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+.phone-pin { animation: pinPulse 2.4s ease-out infinite; }
+/* Kartu membulat + bayangan lembut, naik sedikit saat disentuh */
+.card, .step {
+  border-radius: 24px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card:hover, .step:hover {
+  transform: translateY(-4px);
+  border-color: rgba(163, 230, 53, 0.45);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+}
+.btn:active { transform: scale(0.96); }
+.phone-start { transition: transform 0.15s ease, filter 0.2s ease; }
+.phone-start:hover { filter: brightness(1.08); }
+/* Animasi masuk saat di-scroll (JS: IntersectionObserver, class .reveal) */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.release-info { font-size: 0.92rem; color: var(--lime); font-weight: 600; margin-bottom: 18px; }
+.release-info .dim { color: var(--muted); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+  .hero, .phone, .phone-pin { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .card, .step { transition: none; }
+}
