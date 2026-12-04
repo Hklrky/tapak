@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAPAK — Lacak Lari, Gowes &amp; Jalan di Android</title>
+<meta name="description" content="TAPAK adalah aplikasi pelacak aktivitas olahraga Android: lari, gowes, dan jalan. GPS realtime, peta offline, split tiap 1 km, ekspor GPX/CSV, gratis, Android 8+.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TAPAK — Lacak Lari, Gowes &amp; Jalan">
+<meta property="og:description" content="Aplikasi pelacak aktivitas olahraga untuk Android. GPS realtime, peta offline, split tiap 1 km, ekspor GPX/CSV. Gratis, Android 8+.">
+<meta property="og:url" content="https://tapak.bayarkuy.web.id/">
+<meta property="og:site_name" content="TAPAK">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="mark">T</span> TAPAK</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#fitur">Fitur</a></li>
+      <li><a href="#cara-pakai">Cara Pakai</a></li>
+      <li><a href="#unduh">Unduh</a></li>
+      <li><a href="privacy.html">Privasi</a></li>
+      <li><a class="btn btn-primary btn-small" href="https://github.com/Hklrky/tapak/releases/latest">Unduh APK</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Android GPS Tracker</span>
+        <h1>Lacak <span class="grad">Lari, Gowes &amp; Jalan</span> — langsung dari HP kamu.</h1>
+        <p class="lead">TAPAK merekam rute, jarak, pace, dan kalori secara realtime dengan peta OpenStreetMap. Tanpa akun berbayar, tanpa iklan.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/Hklrky/tapak/releases/latest">⬇ Unduh APK</a>
+          <a class="btn btn-ghost" href="https://github.com/Hklrky/tapak">Lihat di GitHub</a>
+        </div>
+        <ul class="badges">
+          <li>Android 8+</li>
+          <li>Gratis</li>
+          <li>Peta offline</li>
+          <li>Tanpa iklan</li>
+        </ul>
+      </div>
+
+      <!-- Mockup HP dari CSS murni -->
+      <div class="phone" aria-label="Tampilan aplikasi TAPAK">
+        <div class="phone-screen">
+          <div class="phone-map">
+            <div class="phone-gps"><span>● GPS: Baik</span><span class="upd">UPDATE</span></div>
+            <div class="phone-pin"></div>
+          </div>
+          <div class="phone-body">
+            <div class="phone-modes"><span><b>● 🏃 Lari</b></span><span>🚴 Gowes</span><span>🚶 Jalan</span></div>
+            <div class="phone-stats">
+              <div class="phone-stat"><small>WAKTU</small><strong>00:24:18</strong></div>
+              <div class="phone-stat"><small>JARAK</small><strong class="green">3.42 km</strong></div>
+              <div class="phone-stat"><small>PACE /KM</small><strong>7'05"</strong></div>
+              <div class="phone-stat"><small>KALORI</small><strong>214</strong></div>
+            </div>
+            <button class="phone-start" type="button">MULAI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fitur -->
+  <section id="fitur">
+    <div class="wrap">
+      <h2>Fitur unggulan</h2>
+      <p class="section-sub">Semua fitur di bawah ini benar-benar ada di aplikasi — bukan sekadar janji.</p>
+      <div class="grid">
+        <article class="card"><div class="icon">⏸️</div><h3>Pause &amp; Auto-Pause</h3><p>Jeda dan lanjutkan kapan saja. Berhenti 10 detik? Aplikasi menjeda sendiri, lalu lanjut otomatis saat kamu bergerak lagi.</p></article>
+        <article class="card"><div class="icon">📏</div><h3>Split tiap 1 km</h3><p>Waktu tiap kilometer tersimpan dan diumumkan lewat suara, jadi kamu tahu pace-mu tanpa menatap layar.</p></article>
+        <article class="card"><div class="icon">📊</div><h3>Grafik pace &amp; elevasi</h3><p>Lihat grafik pace per kilometer dan profil ketinggian rute setelah selesai berolahraga.</p></article>
+        <article class="card"><div class="icon">💾</div><h3>Ekspor GPX / CSV</h3><p>Semua riwayat bisa diekspor ke GPX atau CSV, dan file GPX bisa diimpor kembali menjadi aktivitas baru.</p></article>
+        <article class="card"><div class="icon">🗺️</div><h3>Peta offline</h3><p>Tile peta tersimpan di HP, jadi rute tetap terlihat walau sinyal hilang di tengah jalan.</p></article>
+        <article class="card"><div class="icon">🌙</div><h3>Mode gelap &amp; peta malam</h3><p>Tampilan mengikuti sistem HP, dan peta bisa digelapkan supaya nyaman dipakai malam hari.</p></article>
+        <article class="card"><div class="icon">🎯</div><h3>Target, streak &amp; badge</h3><p>Target harian dan bulanan, streak harian, dan 7 badge pencapaian — dari 5K sampai 500 km.</p></article>
+        <article class="card"><div class="icon">🔔</div><h3>Pengingat harian &amp; widget</h3><p>Pengingat olahraga setiap pagi dan widget layar utama berisi total minggu ini dan streak kamu.</p></article>
+        <article class="card"><div class="icon">🔒</div><h3>Kunci layar &amp; foto aktivitas</h3><p>Kunci layar saat berlari supaya tidak kepencet, dan lampirkan foto ke setiap aktivitas yang disimpan.</p></article>
+        <article class="card"><div class="icon">🔄</div><h3>Update otomatis</h3><p>Aplikasi memeriksa versi baru sendiri dan memberi notifikasi — unduh dan pasang update langsung dari dalam aplikasi.</p></article>
+        <article class="card"><div class="icon">🗣️</div><h3>Voice feedback Bahasa Indonesia</h3><p>Pengumuman suara tiap kilometer: jarak, waktu, dan pace — tanpa perlu melihat HP.</p></article>
+        <article class="card"><div class="icon">🔋</div><h3>Hemat baterai &amp; deteksi GPS lemah</h3><p>Mode hemat baterai memperpanjang daya, dan titik GPS yang tidak akurat otomatis ditolak.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cara pakai -->
+  <section id="cara-pakai" class="alt">
+    <div class="wrap">
+      <h2>Cara pakai</h2>
+      <p class="section-sub">Tiga langkah, langsung bisa dipakai.</p>
+      <div class="steps">
+        <article class="step"><div class="num">1</div><h3>Unduh APK</h3><p>Unduh file APK dari GitHub dan pasang di HP Android 8 ke atas. Izinkan pemasangan dari sumber ini bila diminta.</p></article>
+        <article class="step"><div class="num">2</div><h3>Izinkan lokasi</h3><p>Buka TAPAK, pilih Lari, Gowes, atau Jalan, lalu izinkan akses lokasi supaya rute bisa direkam.</p></article>
+        <article class="step"><div class="num">3</div><h3>Tekan MULAI</h3><p>Tunggu GPS terkunci, tekan MULAI, dan bergerak. Tekan selesai untuk menyimpan aktivitasmu.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Unduh -->
+  <section id="unduh">
+    <div class="wrap">
+      <div class="download-box">
+        <h2>Unduh TAPAK</h2>
+        <p>Gratis, tanpa iklan, tanpa akun berbayar. Butuh Android 8.0 atau lebih baru.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/Hklrky/tapak/releases/latest">⬇ Unduh APK Terbaru</a>
+          <a class="btn btn-ghost" href="https://github.com/Hklrky/tapak/releases/download/v2.0.0/tapak-v2.0.0.apk">APK v2.0.0 langsung</a>
+        </div>
+        <p class="note">Versi terbaru 2.0.2 sedang disiapkan setelah keystore selesai — unduhan di atas adalah rilis stabil yang tersedia saat ini. Kode sumber lengkap ada di <a href="https://github.com/Hklrky/tapak">github.com/Hklrky/tapak</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <h2>Pertanyaan umum</h2>
+      <p class="section-sub">Jawaban singkat untuk hal yang paling sering ditanyakan.</p>
+
+      <details class="faq">
+        <summary>HP Android apa saja yang bisa memakai TAPAK?</summary>
+        <p>Android 8.0 (Oreo) ke atas. Aplikasi memakai GPS bawaan HP, jadi tidak butuh perangkat tambahan.</p>
+      </details>
+
+      <details class="faq">
+        <summary>Apakah data saya aman?</summary>
+        <p>Ya. Lokasi dan riwayat aktivitas tersimpan lokal di HP kamu — tidak diunggah ke server mana pun. Login Google bersifat opsional. Tidak ada iklan dan tidak ada data yang dijual. Selengkapnya di <a href="privacy.html">Kebijakan Privasi</a>.</p>
+      </details>
+
+      <details class="faq">
+        <summary>Kenapa Google Login saya selalu gagal / dibatalkan?</summary>
+        <p>Penyebab paling umum: sidik jari SHA-1 keystore belum didaftarkan di Firebase, atau OAuth consent screen belum diisi. Panduan langkah demi langkah ada di <a href="https://github.com/Hklrky/tapak/blob/main/docs/GOOGLE_LOGIN.md">docs/GOOGLE_LOGIN.md</a> di repo. Di layar login aplikasi juga ada tombol "Kenapa Google Login gagal?" dengan checklist yang sama.</p>
+      </details>
+
+      <details class="faq">
+        <summary>Bagaimana cara update ke versi baru?</summary>
+        <p>Aplikasi memeriksa pembaruan sendiri saat dibuka dan memberi notifikasi bila ada versi baru. Unduh dan pasang langsung dari dalam aplikasi — tidak perlu buka browser.</p>
+      </details>
+
+      <details class="faq">
+        <summary>Apakah TAPAK bisa dipakai tanpa internet?</summary>
+        <p>Bisa. GPS tidak butuh internet, dan peta yang sudah pernah dibuka tersimpan sebagai cache offline di HP.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> TAPAK — Lacak Lari, Gowes &amp; Jalan.</span>
+    <nav>
+      <a href="privacy.html">Kebijakan Privasi</a>
+      <a href="terms.html">Syarat Layanan</a>
+      <a href="https://github.com/Hklrky/tapak">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>
