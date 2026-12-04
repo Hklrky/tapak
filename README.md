@@ -86,7 +86,7 @@ tapak/
 │           └── xml/ (file_paths, tapak_widget_info)
 ├── update.json           # sumber update: versionCode, apk_url, sha256, ...
 ├── FEATURES_TAPAK.md     # 30 fitur baru bernomor
-├── FIXES.md              # 24 bug yang diperbaiki
+├── FIXES.md              # 28 bug yang diperbaiki (24 di v2.0.0 + 4 di v2.0.1)
 └── CHANGELOG.md
 ```
 
@@ -115,9 +115,9 @@ git tag v2.0.0
 git push origin v2.0.0
 ```
 
-Workflow `release.yml` akan: build APK (signed bila secret
-`KEYSTORE_BASE64` + `KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` diisi;
-bila tidak ada, build debug sebagai fallback), membuat **GitHub Release**
+Workflow `release.yml` akan: build APK release (ditandatangani keystore
+dari secret — bila secret belum diisi workflow GAGAL dengan pesan jelas,
+bukan diam-diam memakai keystore acak), membuat **GitHub Release**
 dengan changelog dari commit sejak tag sebelumnya, mengunggah APK +
 `update.json` (berisi `versionCode`, `versionName`, `apk_url`, `sha256`,
 `min_sdk`, `force_update`), lalu commit `update.json` +
@@ -132,6 +132,43 @@ memperbarui `update.json` + `releases/tapak-latest.apk`.
 > menginstal dari URL yang sama dengan `update.json`).
 
 ---
+
+## 🔑 Keystore & Update (baca dulu — sekali saja)
+
+TAPAK memakai **satu keystore penandatangan yang sama selamanya**.
+Keystore adalah identitas aplikasi: bila diganti, pengguna lama tidak
+bisa update (Android menolak APK dengan sertifikat berbeda) dan harus
+uninstall dulu — riwayat lokal mereka hilang.
+
+**Syarat:** Android 8.0+ (`minSdk 26`). APK v2.0.0 ke atas tidak bisa
+dipasang di Android 7 ke bawah.
+
+**Cara membuat keystore (sekali saja, di PC yang punya keytool):**
+
+```bash
+bash tools/make-keystore.sh
+```
+
+Skrip itu meminta password (tidak ditampilkan, tidak disimpan di file),
+membuat `tools/tapak-release.keystore` + `tools/tapak-keystore.b64`, dan
+mencetak fingerprint SHA-1/SHA-256. Simpan keystore + password di password
+manager. **Jangan commit keystore ke GitHub, jangan kirim lewat chat.**
+
+**Isi GitHub Secrets** (repo `Hklrky/tapak` → Settings → Secrets and
+variables → Actions):
+
+| Secret | Isi |
+|---|---|
+| `KEYSTORE_BASE64` | isi file `tapak-keystore.b64` (satu baris) |
+| `KEYSTORE_PASSWORD` | password keystore |
+| `KEY_ALIAS` | `tapak` |
+| `KEY_PASSWORD` | password key |
+
+Setelah secret diisi, semua build (`build-apk.yml` tiap push dan
+`release.yml` tiap tag) memakai keystore itu dan APK ditandatangani
+v1 + v2. Bila secret belum diisi, workflow **gagal** dengan pesan jelas —
+sengaja, supaya tidak pernah lagi ada keystore acak tiap runner yang
+membuat update gagal terpasang.
 
 ## 📱 Catatan Penggunaan
 

@@ -44,45 +44,48 @@ jobs:
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null 2>&1 || true
           sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Prepare Consistent Debug Keystore
+      - name: Prepare Keystore (wajib — tidak ada keystore acak lagi)
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          KS_PATH="$HOME/.android/debug.keystore"
-          mkdir -p "$HOME/.android"
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$KS_PATH"
-          elif [ ! -f "$KS_PATH" ]; then
-            keytool -genkeypair -v \
-              -keystore "$KS_PATH" \
-              -alias androiddebugkey \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass android \
-              -keypass android \
-              -dname "CN=TAPAK, OU=Dev, O=TAPAK, L=Surabaya, S=East Java, C=ID" >/dev/null 2>&1
+          set -e
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 belum diisi. Buat keystore sekali dengan tools/make-keystore.sh, lalu isi GitHub Secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (repo Settings > Secrets and variables > Actions). Workflow sengaja GAGAL di sini — keystore acak tiap runner akan membuat APK update gagal terpasang (signature mismatch)."
+            exit 1
           fi
+          if [ -z "$SECRET_STORE_PASS" ] || [ -z "$SECRET_KEY_ALIAS" ] || [ -z "$SECRET_KEY_PASS" ]; then
+            echo "::error::Secret KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD belum lengkap. Isi ketiganya di GitHub Secrets."
+            exit 1
+          fi
+          KS_PATH="$HOME/.android/tapak-release.keystore"
+          mkdir -p "$HOME/.android"
+          echo "$KEYSTORE_B64" | base64 -d > "$KS_PATH"
+          {
+            echo "storeFile=$KS_PATH"
+            echo "storePassword=$SECRET_STORE_PASS"
+            echo "keyAlias=$SECRET_KEY_ALIAS"
+            echo "keyPassword=$SECRET_KEY_PASS"
+          } > keystore.properties
+          echo "Keystore konsisten disiapkan dari secret (bukan keystore acak)."
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
 
-      - name: Clean and Build Debug APK
+      - name: Clean and Build Release APK
         run: |
           set -e
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          gradle clean assembleDebug --no-daemon
-          
-      - name: Sign APK, Copy to Repo, Generate update.json & Extract SHA-1 & SHA-256
-        env:
-          SECRET_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          SECRET_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          gradle clean assembleRelease --no-daemon
+
+      - name: Verify APK, Copy to Repo, Generate update.json & Extract SHA-1 & SHA-256
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
 
-          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK_PATH" ]; then
             APK_PATH=$(find app/build/outputs/apk -name "*.apk" 2>/dev/null | head -n 1 || true)
           fi
@@ -92,18 +95,13 @@ jobs:
             exit 1
           fi
 
-          KS_PATH="$HOME/.android/debug.keystore"
-          STORE_PASS="${SECRET_STORE_PASS:-android}"
-          KEY_ALIAS="${SECRET_KEY_ALIAS:-androiddebugkey}"
-          KEY_PASS="${SECRET_KEY_PASS:-android}"
-
-          if command -v apksigner >/dev/null 2>&1 && [ -f "$KS_PATH" ]; then
-            apksigner sign \
-              --ks "$KS_PATH" \
-              --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass "pass:$STORE_PASS" \
-              --key-pass "pass:$KEY_PASS" \
-              "$APK_PATH"
+          # APK sudah ditandatangani Gradle via signingConfigs.release —
+          # JANGAN apksigner sign ulang (penandatanganan ganda merusak APK).
+          # Hanya verifikasi tanda tangannya.
+          if command -v apksigner >/dev/null 2>&1; then
+            apksigner verify --verbose "$APK_PATH"
+          else
+            echo "apksigner tidak tersedia di PATH — verifikasi tanda tangan dilewati."
           fi
 
           mkdir -p releases
@@ -128,8 +126,8 @@ jobs:
             "apkUrl": "${APK_DIRECT_URL}",
             "apk_url": "${APK_DIRECT_URL}",
             "sha256": "${FILE_SHA256}",
-            "minSdk": 24,
-            "min_sdk": 24,
+            "minSdk": 26,
+            "min_sdk": 26,
             "forceUpdate": false,
             "force_update": false
           }

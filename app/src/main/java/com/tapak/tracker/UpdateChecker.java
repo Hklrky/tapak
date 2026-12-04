@@ -51,7 +51,7 @@ public class UpdateChecker {
         public String changelog = "";
         public String apkUrl = "";
         public String sha256 = "";
-        public int minSdk = 24;
+        public int minSdk = 26;
         public boolean forceUpdate = false;
 
         public boolean isNewerThan(int currentCode) {
@@ -172,7 +172,7 @@ public class UpdateChecker {
                 info.changelog = json.optString("changelog", "Versi baru TAPAK tersedia.");
                 info.apkUrl = json.optString("apkUrl", json.optString("apk_url", ""));
                 info.sha256 = json.optString("sha256", "");
-                info.minSdk = json.optInt("min_sdk", json.optInt("minSdk", 24));
+                info.minSdk = json.optInt("min_sdk", json.optInt("minSdk", 26));
                 info.forceUpdate = json.optBoolean("force_update", json.optBoolean("forceUpdate", false));
             }
             return info;

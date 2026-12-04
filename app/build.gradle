@@ -3,22 +3,57 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+// Keystore penandatangan — KONSISTEN, wajib sama selamanya.
+// Dibaca dari keystore.properties (tidak di-commit, lihat .gitignore)
+// atau dari environment (KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS,
+// KEY_PASSWORD — diisi workflow dari GitHub Secrets). Bila tidak ada,
+// build release memakai signing debug bawaan Gradle; workflow di repo
+// ini justru MENOLAK build tanpa keystore (lihat build-apk.yml) supaya
+// sertifikat tidak pernah berubah-ubah. v1+v2 signing agar APK bisa
+// dipasang di Android 8.0+ (minSdk 26) dan tetap kompatibel lama.
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) {
+    ksFile.withInputStream { ksProps.load(it) }
+}
+def ksStoreFile = ksProps['storeFile'] ?: System.getenv('KEYSTORE_PATH')
+def ksStorePass = ksProps['storePassword'] ?: System.getenv('KEYSTORE_PASSWORD')
+def ksAlias = ksProps['keyAlias'] ?: System.getenv('KEY_ALIAS')
+def ksKeyPass = ksProps['keyPassword'] ?: System.getenv('KEY_PASSWORD')
+def hasKeystore = ksStoreFile != null && ksStorePass != null && ksAlias != null && ksKeyPass != null
+
 android {
     namespace 'com.tapak.tracker'
     compileSdk 35
 
     defaultConfig {
         applicationId "com.tapak.tracker"
-        minSdk 24
+        minSdk 26
         targetSdk 35
         versionCode 5
         versionName "2.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (hasKeystore) {
+                storeFile file(ksStoreFile)
+                storePassword ksStorePass
+                keyAlias ksAlias
+                keyPassword ksKeyPass
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {

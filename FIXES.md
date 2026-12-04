@@ -5,7 +5,7 @@ dan perbaikannya ada di kode.
 
 | # | Bug (v1.3) | Lokasi lama | Perbaikan (v2.0) |
 |---|-----------|-------------|------------------|
-| 1 | GPS listener tidak pernah dilepas — `requestLocationUpdates` tanpa `removeUpdates`, `MyLocationNewOverlay` tidak dimatikan, tidak ada `onDestroy` | `MainActivity.java` | `onDestroy()` + `onPause()` (bila tidak merekam): `removeUpdates`, `disableMyLocation`, `mapView.onDestroy()`, Handler & TTS dilepas |
+| 1 | GPS listener tidak pernah dilepas — `requestLocationUpdates` tanpa `removeUpdates`, `MyLocationNewOverlay` tidak dimatikan, tidak ada `onDestroy` | `MainActivity.java` | `onDestroy()` + `onPause()` (bila tidak merekam): `removeUpdates`, `disableMyLocation`, `mapView.onDetach()` (dulu salah tulis `onDestroy()` — lihat #25), Handler & TTS dilepas |
 | 2 | `Gson.fromJson` bisa kembalikan `null` (JSON `"null"`/rusak) → `activityList` null → NPE di adapter, streak, simpan | `MainActivity.loadActivities` | `ActivityStore.load()` tidak pernah kembalikan null; data rusak dicadangkan ke `activities_corrupt_backup` |
 | 3 | `holder.getAdapterPosition()` bisa `NO_POSITION` (-1) → `activityList.get(-1)` crash | `ActivityAdapter` + listener di `MainActivity` | Dicek `NO_POSITION` di adapter; listener memakai item hasil filter (`getShownItem`) |
 | 4 | "Lanjut Rekam" di dialog simpan tidak memulihkan `segmentStartRealtimeMs` → waktu berhenti dihitung | `MainActivity.showSaveDialog` | `pauseTracking()` dulu, "Lanjut" memanggil `resumeTracking()` yang memulihkan segment |
@@ -29,6 +29,10 @@ dan perbaikannya ada di kode.
 | 22 | Izin lokasi ditolak tidak ada penjelasan | `MainActivity.onRequestPermissionsResult` | Status GPS + Toast penjelasan; izin notifikasi Android 13+ diminta terpisah |
 | 23 | `build-apk.yml`: `apksigner sign` pada APK debug yang sudah ditandatangani + `update.json` tidak lengkap | `.github/workflows/build-apk.yml` | SHA-256 file dihitung & ditulis ke `update.json`; workflow release baru menangani rilis bertag |
 | 24 | Tidak ada cara release bertag — APK hanya di-commit ke repo (membengkak) | — | `.github/workflows/release.yml`: tag `v*.*.*` → GitHub Release + APK + `update.json` otomatis |
+| 25 | **Build gagal di GitHub Actions (2026-12-05):** `MainActivity.java:1242: error: cannot find symbol, symbol: method onDestroy(), location: variable mapView of type MapView` — `onDestroy()` di `MainActivity` memanggil `mapView.onDestroy()`, padahal OSMDroid `MapView` tidak punya method itu | `MainActivity.java:1242` | Ganti dengan `mapView.onDetach()` (API cleanup OSMDroid yang benar). `onPause()` tetap memanggil `mapView.onPause()` seperti sebelumnya. |
+| 26 | Warning build: AGP 8.2.0 hanya teruji sampai `compileSdk 34`, proyek pakai `compileSdk 35` | `build.gradle` (root) | AGP 8.2.0 → **8.5.2** (mendukung `compileSdk 35`, kompatibel Gradle 8.7). |
+| 27 | Keystore debug dibuat acak di setiap runner bersih (`Prepare Consistent Debug Keystore` → `keytool -genkeypair` bila file belum ada) → sertifikat penandatangan berubah tiap build → APK update gagal terpasang menimpa versi lama (signature mismatch). Plus `apksigner sign` ulang pada APK debug yang sudah ditandatangani | `.github/workflows/build-apk.yml`, `release.yml` | `signingConfigs.release` di `app/build.gradle` (baca `keystore.properties`/env, v1+v2 signing). Kedua workflow kini **wajib** memakai secret `KEYSTORE_BASE64` + `KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` dan GAGAL dengan pesan jelas bila secret kosong. `apksigner sign` ulang dihapus, diganti `apksigner verify --verbose`. Baru: `tools/make-keystore.sh` + `.gitignore` untuk keystore. |
+| 28 | `minSdk 24` (Android 7) — target minimum sudah ketinggalan dan v2 signing butuh perangkat yang lebih baru | `app/build.gradle`, `update.json`, workflow, `UpdateChecker.java` | `minSdk` 24 → **26 (Android 8.0+)** di semua tempat. |
 
 ## Yang belum bisa diverifikasi di VM ini
 Tidak ada Android SDK di VM, jadi APK **tidak** di-build di sini. Build pertama

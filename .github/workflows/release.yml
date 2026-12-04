@@ -5,9 +5,11 @@ name: Release TAPAK APK
 # dari commit sejak tag sebelumnya), upload APK + update.json yang
 # digenerate otomatis (versionCode/versionName/sha256/apk_url), lalu
 # commit update.json + releases/tapak-latest.apk kembali ke main.
-# Signed bila secret KEYSTORE_BASE64 tersedia; bila tidak, pakai debug
-# keystore yang dibuat otomatis (jelaskan di README). Token tidak pernah
-# di-hardcode — memakai secrets.GITHUB_TOKEN bawaan Actions.
+# Keystore WAJIB dari secret KEYSTORE_BASE64 (+ KEYSTORE_PASSWORD,
+# KEY_ALIAS, KEY_PASSWORD) — bila secret kosong, workflow GAGAL dengan
+# pesan jelas. Jangan pernah membuat keystore acak di runner: sertifikat
+# yang berubah membuat APK update gagal terpasang di perangkat lama.
+# Token tidak pernah di-hardcode — memakai secrets.GITHUB_TOKEN bawaan Actions.
 on:
   push:
     tags:
@@ -55,7 +57,7 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Release APK (signed bila keystore secret ada)
+      - name: Build Release APK (keystore wajib dari secret)
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
           SECRET_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -64,23 +66,28 @@ jobs:
         run: |
           set -e
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
-            {
-              echo "storeFile=/tmp/release.keystore"
-              echo "storePassword=${SECRET_STORE_PASS}"
-              echo "keyAlias=${SECRET_KEY_ALIAS}"
-              echo "keyPassword=${SECRET_KEY_PASS}"
-            } > keystore.properties
-            gradle clean assembleRelease --no-daemon
-            APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          else
-            echo "Tidak ada KEYSTORE_BASE64 — build debug sebagai fallback."
-            gradle clean assembleDebug --no-daemon
-            APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 belum diisi. Buat keystore sekali dengan tools/make-keystore.sh, lalu isi GitHub Secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Workflow sengaja GAGAL — keystore acak membuat APK update gagal terpasang."
+            exit 1
           fi
+          if [ -z "$SECRET_STORE_PASS" ] || [ -z "$SECRET_KEY_ALIAS" ] || [ -z "$SECRET_KEY_PASS" ]; then
+            echo "::error::Secret KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD belum lengkap. Isi ketiganya di GitHub Secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
+          {
+            echo "storeFile=/tmp/release.keystore"
+            echo "storePassword=${SECRET_STORE_PASS}"
+            echo "keyAlias=${SECRET_KEY_ALIAS}"
+            echo "keyPassword=${SECRET_KEY_PASS}"
+          } > keystore.properties
+          gradle clean assembleRelease --no-daemon
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
           echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
           test -f "$APK_PATH"
+          if command -v apksigner >/dev/null 2>&1; then
+            apksigner verify --verbose "$APK_PATH"
+          fi
 
       - name: Generate update.json + changelog
         run: |
@@ -113,7 +120,7 @@ jobs:
           data = {
               "versionCode": vc, "versionName": vn, "changelog": log,
               "apkUrl": url, "apk_url": url, "sha256": sha,
-              "minSdk": 24, "min_sdk": 24, "forceUpdate": False, "force_update": False,
+              "minSdk": 26, "min_sdk": 26, "forceUpdate": False, "force_update": False,
           }
           with open("update.json", "w") as f:
               json.dump(data, f, indent=2)

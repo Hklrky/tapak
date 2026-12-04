@@ -1,0 +1,12 @@
+# Build output & local config — jangan di-commit
+build/
+app/build/
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.key
+# Android Studio / Gradle
+.idea/
+.gradle/
+*.iml

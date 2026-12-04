@@ -1,5 +1,34 @@
 # Changelog TAPAK
 
+## v2.0.1 — 2026-12-05 (versionCode 5, perbaikan build)
+
+Perbaikan build yang gagal di GitHub Actions (log: `MainActivity.java:1242:
+cannot find symbol: method onDestroy()`):
+
+- `MainActivity.onDestroy()`: `mapView.onDestroy()` → `mapView.onDetach()`
+  (OSMDroid `MapView` tidak punya `onDestroy()`; `onDetach()` adalah API
+  cleanup yang benar). Lihat FIXES.md #25.
+- Android Gradle Plugin 8.2.0 → **8.5.2** (teruji untuk `compileSdk 35`,
+  kompatibel Gradle 8.7 yang dipakai workflow). Warning
+  "AGP hanya teruji sampai compileSdk 34" hilang.
+- `minSdk` 24 → **26 (Android 8.0+)** di `app/build.gradle`, `update.json`,
+  kedua workflow, dan `UpdateChecker` (default fallback).
+- Keystore konsisten: `signingConfigs.release` baru di `app/build.gradle`
+  (baca `keystore.properties` / env, v1 + v2 signing). Workflow
+  `build-apk.yml` dan `release.yml` kini **wajib** memakai secret
+  `KEYSTORE_BASE64` + `KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` dan
+  GAGAL dengan pesan jelas bila secret belum diisi — tidak ada lagi
+  keystore acak tiap runner yang membuat APK update gagal terpasang
+  (signature mismatch). Langkah `apksigner sign` ulang pada APK yang
+  sudah ditandatangani dihapus, diganti `apksigner verify --verbose`.
+- Baru: `tools/make-keystore.sh` (buat keystore sekali di PC, cetak
+  fingerprint, instruksi isi GitHub Secrets) dan `.gitignore`
+  (`keystore.properties`, `*.keystore`, `*.jks` tidak di-commit).
+- **Yang harus dilakukan user sekali:** jalankan
+  `bash tools/make-keystore.sh`, isi 4 GitHub Secrets di atas, lalu
+  push/tag ulang. Sampai secret diisi, workflow build akan gagal —
+  itu disengaja.
+
 ## v2.0.0 — 2026-12-04 (versionCode 5)
 
 ### 30 fitur baru

@@ -67,7 +67,7 @@ import java.util.Locale;
  *
  * BUG YANG DIPERBAIKI (lihat FIXES.md):
  * 1. GPS listener tidak pernah dilepas -> onDestroy() kini removeUpdates,
- *    MyLocation overlay dimatikan, mapView.onDestroy(), Handler & TTS dilepas.
+ *    MyLocation overlay dimatikan, mapView.onDetach(), Handler & TTS dilepas.
  * 2. loadActivities: Gson "null"/rusak -> NPE di mana-mana. Sekarang lewat
  *    ActivityStore.load() yang tidak pernah kembalikan null dan mencadangkan
  *    data rusak.
@@ -1239,7 +1239,11 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
             } catch (Exception ignored) {
             }
         }
-        if (mapView != null) mapView.onDestroy();
+        // PERBAIKAN BUILD 2026-12-05: OSMDroid MapView TIDAK punya method
+        // onDestroy (error "cannot find symbol" di GitHub Actions).
+        // API cleanup yang benar adalah onDetach() — melepaskan tile provider
+        // dan overlay. onPause() sudah dipanggil lebih dulu di onPause().
+        if (mapView != null) mapView.onDetach();
         if (voice != null) voice.shutdown();
         UpdateNotificationHelper.cancelTrackingNotification(this);
     }
