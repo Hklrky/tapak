@@ -1,10 +1,10 @@
 {
   "versionCode": 6,
   "versionName": "2.0.2",
-  "changelog": "TAPAK v2.0.2: UI responsif edge-to-edge, kartu Rekam bisa di-scroll, Google Login diperbaiki + docs/GOOGLE_LOGIN.md",
+  "changelog": "Update google-services.json",
   "apkUrl": "https://raw.githubusercontent.com/Hklrky/tapak/main/releases/tapak-latest.apk",
   "apk_url": "https://raw.githubusercontent.com/Hklrky/tapak/main/releases/tapak-latest.apk",
-  "sha256": "0dbbf7a13b82b2cb8c3ae3a259563fd4b03cb0405e486ea9c88dda9331683e62",
+  "sha256": "e260fb7497af437730da662ceb3f517cceffad18c7452dabd04ecf3e8204fa1f",
   "minSdk": 26,
   "min_sdk": 26,
   "forceUpdate": false,
