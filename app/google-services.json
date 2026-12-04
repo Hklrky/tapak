@@ -15,16 +15,12 @@
       },
       "oauth_client": [
         {
-          "client_id": "976955882002-a6mh32mmueq5jrbngrcl3uotssru5l1k.apps.googleusercontent.com",
+          "client_id": "976955882002-vr02lm2rbdtuk96ubp79r4qnfphos5bp.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.tapak.tracker",
             "certificate_hash": "ff9c5c2553998e1e14c2e931f4280b13ccba4593"
           }
-        },
-        {
-          "client_id": "976955882002-10nm1ir0lkke13uimg7kmllfkmkl3iba.apps.googleusercontent.com",
-          "client_type": 3
         }
       ],
       "api_key": [
@@ -34,12 +30,7 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "976955882002-10nm1ir0lkke13uimg7kmllfkmkl3iba.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
