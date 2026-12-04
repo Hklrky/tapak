@@ -1,12 +1,1 @@
-{
-  "versionCode": 6,
-  "versionName": "2.0.2",
-  "changelog": "Update google-services.json",
-  "apkUrl": "https://raw.githubusercontent.com/Hklrky/tapak/main/releases/tapak-latest.apk",
-  "apk_url": "https://raw.githubusercontent.com/Hklrky/tapak/main/releases/tapak-latest.apk",
-  "sha256": "1ab49fba8bf8456bb8324bfd8f69176afe1db8c685c3e9f15131d3df235e5656",
-  "minSdk": 26,
-  "min_sdk": 26,
-  "forceUpdate": false,
-  "force_update": false
-}
+{"apkUrl":"https://github.com/Hklrky/tapak/releases/download/v2.0.0/tapak-v2.0.0.apk","apk_url":"https://github.com/Hklrky/tapak/releases/download/v2.0.0/tapak-v2.0.0.apk","changelog":"TAPAK v2.0.2: tampilan responsif edge-to-edge (header tidak lagi tertutup status bar), kartu Rekam bisa di-scroll di layar kecil, Google Login diperbaiki — pesan error berkode + dialog bantuan + panduan docs/GOOGLE_LOGIN.md.","forceUpdate":false,"force_update":false,"minSdk":26,"min_sdk":26,"sha256":"","versionCode":6,"versionName":"2.0.2"}

@@ -37,6 +37,20 @@ tanpa API peta berbayar, dan **update otomatis di dalam aplikasi**.
 
 ---
 
+## 🌐 Website
+
+Website resmi TAPAK: **https://tapak.bayarkuy.web.id** — landing page,
+Kebijakan Privasi (`/privacy`), dan Syarat Layanan (`/terms`). Kodenya ada di
+folder [`website/`](website/) (HTML + CSS + JS statis, tanpa CDN/framework).
+
+Deploy: upload isi folder `website/` ke document root subdomain
+`tapak.bayarkuy.web.id` di cPanel — cara lengkapnya ada di
+[`website/README.md`](website/README.md). URL home page dan privasi di atas
+adalah yang diisi di OAuth consent screen Google (proyek `tapak-hub`), jadi
+halaman-halaman itu harus benar-benar bisa dibuka.
+
+---
+
 ## 🛠️ Teknologi
 
 * **Bahasa & UI:** Java, XML Layouts, Material Components (DayNight)
