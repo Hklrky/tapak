@@ -4,7 +4,7 @@
   "changelog": "Update google-services.json",
   "apkUrl": "https://raw.githubusercontent.com/Hklrky/tapak/main/releases/tapak-latest.apk",
   "apk_url": "https://raw.githubusercontent.com/Hklrky/tapak/main/releases/tapak-latest.apk",
-  "sha256": "e260fb7497af437730da662ceb3f517cceffad18c7452dabd04ecf3e8204fa1f",
+  "sha256": "1ab49fba8bf8456bb8324bfd8f69176afe1db8c685c3e9f15131d3df235e5656",
   "minSdk": 26,
   "min_sdk": 26,
   "forceUpdate": false,
