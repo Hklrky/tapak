@@ -1,7 +1,17 @@
 # TAPAK v2.0 — 30 Fitur Baru
 
 Semua fitur di bawah ini benar-benar ada di kode (bukan hanya daftar).
-Versi: **2.0.0** (versionCode 5). Fitur lama v1.3 tetap ada.
+Versi: **2.0.2** (versionCode 6). Fitur lama v1.3 tetap ada.
+
+## v2.0.2 — tampilan responsif & Google Login (2026-12-05)
+
+- Tampilan edge-to-edge: header & bottom nav memakai WindowInsets, tidak
+  lagi tertutup status bar / gesture bar (FIXES.md #29).
+- Tab Rekam responsif: kartu bawah bisa di-scroll di layar kecil, tombol
+  MULAI selalu terjangkau (FIXES.md #29, #31).
+- Google Login: pesan error diterjemahkan per kode status, dialog bantuan
+  "Kenapa Google Login gagal?" di layar login, panduan
+  `docs/GOOGLE_LOGIN.md` (FIXES.md #30).
 
 | # | Fitur | File implementasi |
 |---|-------|-------------------|
@@ -37,6 +47,6 @@ Versi: **2.0.0** (versionCode 5). Fitur lama v1.3 tetap ada.
 | 30 | Polyline bergradasi menurut kecepatan + marker Start/Finish di peta | `MainActivity.addRouteSegment`, `placeStartFinishMarkers` |
 
 ## Fitur lama yang tetap ada
-Peta OSMDroid realtime, statistik live (durasi/jarak/pace/kalori), Lari/Gowes/Jalan,
+Peta OSMDroid realtime, statistik live (durasi/jarak/pace/kalori), Lari/Gowes/Jalan, login Google + email (Firebase — bila Google Login gagal, lihat `docs/GOOGLE_LOGIN.md`),
 target mingguan, Kudos, kartu PNG (dengan/tanpa background), login Google + email
 (Firebase), build APK otomatis via GitHub Actions.

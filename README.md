@@ -29,7 +29,11 @@ tanpa API peta berbayar, dan **update otomatis di dalam aplikasi**.
   catatan & foto per aktivitas, filter & pencarian riwayat.
 * **📱 Widget home, pengingat olahraga harian, layar kunci saat lari,**
   unit metrik/imperial, hemat baterai, deteksi GPS lemah.
-* **🔐 Login Google + email (Firebase)** seperti sebelumnya.
+* **🔐 Login Google + email (Firebase)** seperti sebelumnya. Kalau Google
+  Login selalu "dibatalkan", hampir pasti SHA-1 keystore belum didaftarkan
+  di Firebase (debug & release punya SHA-1 berbeda, keduanya wajib ada) —
+  panduan lengkap: [`docs/GOOGLE_LOGIN.md`](docs/GOOGLE_LOGIN.md). Di layar
+  login ada tombol "Kenapa Google Login gagal?" dengan checklist yang sama.
 
 ---
 
@@ -186,4 +190,4 @@ membuat update gagal terpasang.
 * **Interval GPS:** di `MainActivity.startLocationUpdates` (default 1 dtk/2 m,
   hemat baterai 5 dtk/10 m).
 * **Interval cek update:** `UpdateCheckWorker` (default 6 jam).
-* **Nama paket:** `applicationId` di `app/build.gradle`
+* **Nama paket:** `applicationId` di `app/build.gradle`.

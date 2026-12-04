@@ -3,6 +3,7 @@
      Semua id lama dipertahankan (glassCard, etEmail, etPassword,
      btnLoginEmail, btnRegisterEmail, btnGoogleSignIn, progressAuth). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/loginRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/tapak_bg"
@@ -45,6 +46,18 @@
             android:textColor="#04120A"
             android:textSize="13sp"
             android:textStyle="bold" />
+
+        <!-- v2.0.2 (FIXES.md #30): bantuan saat Google Login gagal -->
+        <Button
+            android:id="@+id/btnGoogleHelp"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="6dp"
+            android:text="Kenapa Google Login gagal?"
+            android:textColor="@color/tapak_accent_blue"
+            android:textSize="12sp" />
 
         <TextView
             android:layout_width="match_parent"

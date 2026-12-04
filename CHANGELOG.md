@@ -1,5 +1,42 @@
 # Changelog TAPAK
 
+## v2.0.2 — 2026-12-05 (versionCode 6)
+
+Tampilan responsif + Google Login (laporan user dari HP, 12.27 WIB):
+
+- **Header tidak lagi tertutup status bar (FIXES.md #29).** Penyebabnya:
+  `targetSdk 35` memaksa edge-to-edge di Android 15 — status bar &
+  navigation bar jadi transparan, konten digambar di belakangnya, dan
+  `setStatusBarColor` diabaikan. Sekarang `MainActivity` dan
+  `LoginActivity` memakai `WindowCompat.setDecorFitsSystemWindows(false)`
+  + `ViewCompat.setOnApplyWindowInsetsListener`: header diberi padding
+  `statusBarInsets`, bottom nav diberi padding `navigationBarInsets`
+  (padding dasar dicatat dulu supaya tidak menumpuk). Teks status GPS
+  dipendekkan ("GPS: Lemah (10m)") dan pill dibatasi 150dp + ellipsize,
+  tombol Update jadi ikon saja — header muat di layar 360dp.
+- **Tab Rekam responsif (FIXES.md #29).** `layoutRecord` jadi
+  `ConstraintLayout`: peta mengisi sisa ruang, kartu bawah dibungkus
+  `NestedScrollView` (`constrainedHeight`) sehingga bisa di-scroll bila
+  layar pendek — tombol MULAI selalu bisa dijangkau. Judul riwayat di
+  `item_activity.xml` dipotong dengan ellipsize bila terlalu panjang.
+- **Google Login selalu "dibatalkan" (FIXES.md #30).** Diagnosis dari
+  kode: `FirebaseAuthHelper` memakai `default_web_client_id` dari
+  `google-services.json` (proyek tapak-hub, package com.tapak.tracker,
+  ada 1 OAuth client web) — file itu ada dan benar. Penyebab paling
+  mungkin: SHA-1 keystore (debug & release berbeda) belum didaftarkan
+  di Firebase → Google mengembalikan kode 10 (DEVELOPER_ERROR) yang
+  berakhir sebagai RESULT_CANCELED, jadi terlihat "dibatalkan" padahal
+  user tidak membatalkan. Perbaikan kode: pesan error diterjemahkan
+  ke Bahasa Indonesia per kode status (10/7/8/12501/12500/4),
+  `hasWebClientId()` mencegah membuka pemilih akun yang pasti gagal
+  bila web client ID hilang, tombol "Kenapa Google Login gagal?"
+  menampilkan dialog checklist, dan panduan lengkap di
+  `docs/GOOGLE_LOGIN.md` (daftar SHA-1 debug + release, download
+  ulang google-services.json, OAuth consent screen, cek logcat).
+- Dependensi baru: `androidx.core:core:1.13.1` (WindowInsets API).
+  `LoginActivity` memakai `windowSoftInputMode="adjustResize"` supaya
+  keyboard tidak menutupi kolom email/password.
+
 ## v2.0.1 — 2026-12-05 (versionCode 5, perbaikan build)
 
 Perbaikan build yang gagal di GitHub Actions (log: `MainActivity.java:1242:

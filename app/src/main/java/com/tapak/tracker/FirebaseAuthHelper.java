@@ -28,11 +28,13 @@ public class FirebaseAuthHelper {
     private final FirebaseAuth firebaseAuth;
     private final DatabaseReference usersRef;
     private final GoogleSignInClient googleSignInClient;
+    private final Context appContext;
 
     public FirebaseAuthHelper(Context context) {
         // BUG LAMA: context Activity disimpan ke GoogleSignInClient -> menahan
         // Activity (leak). Sekarang selalu pakai applicationContext.
-        Context appContext = context.getApplicationContext();
+        this.appContext = context.getApplicationContext();
+        Context appContext = this.appContext;
         this.firebaseAuth = FirebaseAuth.getInstance();
         this.usersRef = FirebaseDatabase.getInstance().getReference("users");
 
@@ -43,9 +45,23 @@ public class FirebaseAuthHelper {
 
         if (webClientId != null && !webClientId.isEmpty()) {
             gsoBuilder.requestIdToken(webClientId);
+        } else {
+            // v2.0.2 (FIXES.md #30): tanpa web client ID, getIdToken() akan
+            // selalu null dan login Google pasti gagal — dicatat di log dan
+            // LoginActivity tidak akan membuka pemilih akun yang sia-sia.
+            android.util.Log.w("TAPAK_AUTH",
+                    "default_web_client_id tidak ditemukan di google-services.json — "
+                    + "Google Sign-In tidak akan mengembalikan idToken. "
+                    + "Download google-services.json terbaru dari Firebase Console.");
         }
 
         this.googleSignInClient = GoogleSignIn.getClient(appContext, gsoBuilder.build());
+    }
+
+    /** True bila requestIdToken terpasang (web client ID ada di google-services.json). */
+    public boolean hasWebClientId() {
+        String webClientId = getWebClientId(appContext);
+        return webClientId != null && !webClientId.isEmpty();
     }
 
     private String getWebClientId(Context context) {

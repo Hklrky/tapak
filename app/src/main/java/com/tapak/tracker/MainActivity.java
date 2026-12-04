@@ -42,6 +42,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -110,7 +114,10 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
     private ProgressBar pbWeeklyGoal;
     private Button btnStartPause, btnFinish, btnTabRecord, btnTabFeed,
             btnSettings, btnUpdate, btnLock, btnUnlock, btnPhoto;
-    private LinearLayout layoutRecord, layoutFeed, layoutLock;
+    // v2.0.2: layoutRecord kini ConstraintLayout (bukan LinearLayout) —
+    // dideklarasi sebagai View supaya findViewById tidak ClassCastException.
+    private View layoutRecord;
+    private LinearLayout layoutFeed, layoutLock;
     private RadioGroup rgSportType, rgFilter;
     private RecyclerView rvFeed;
     private EditText etSearch;
@@ -204,6 +211,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         Configuration.getInstance().setUserAgentValue(getPackageName());
 
         setContentView(R.layout.activity_main);
+        applyWindowInsets();
         applyTheme();
 
         initViews();
@@ -234,6 +242,38 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         info.sha256 = intent.getStringExtra("pending_update_sha256");
         info.versionName = intent.getStringExtra("pending_update_version");
         ApkInstaller.downloadAndInstall(this, info);
+    }
+
+    private void applyWindowInsets() {
+        // v2.0.2 (FIXES.md #29): targetSdk 35 memaksa edge-to-edge di
+        // Android 15 — status bar & navigation bar jadi transparan dan
+        // konten digambar di belakangnya, jadi setStatusBarColor saja
+        // tidak cukup. Tanpa ini header (pill GPS + tombol Update)
+        // tertutup jam / ikon sistem di atas, dan bottom nav tertutup
+        // gesture bar di bawah. Padding dasar dicatat dulu supaya
+        // listener yang dipanggil berulang tidak menumpuk padding.
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        View root = findViewById(R.id.rootMain);
+        View header = findViewById(R.id.headerLayout);
+        View bottomNav = findViewById(R.id.bottomNav);
+        if (root == null) return;
+        final int headerPadTop = header != null ? header.getPaddingTop() : 0;
+        final int headerPadBottom = header != null ? header.getPaddingBottom() : 0;
+        final int navPadTop = bottomNav != null ? bottomNav.getPaddingTop() : 0;
+        final int navPadBottom = bottomNav != null ? bottomNav.getPaddingBottom() : 0;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets sb = insets.getInsets(WindowInsetsCompat.Type.statusBars());
+            Insets nb = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            if (header != null) {
+                header.setPadding(header.getPaddingLeft(), headerPadTop + sb.top,
+                        header.getPaddingRight(), headerPadBottom);
+            }
+            if (bottomNav != null) {
+                bottomNav.setPadding(bottomNav.getPaddingLeft(), navPadTop,
+                        bottomNav.getPaddingRight(), navPadBottom + nb.bottom);
+            }
+            return insets;
+        });
     }
 
     private void applyTheme() {
@@ -530,7 +570,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         } catch (Exception ignored) {
         }
         if (!gpsOn) {
-            tvGpsStatus.setText("GPS: Mati — aktifkan GPS di Pengaturan");
+            tvGpsStatus.setText("GPS: Mati");
             Toast.makeText(this, "GPS mati. Aktifkan GPS agar pelacakan akurat.", Toast.LENGTH_LONG).show();
         }
         // Realtime: 1 dtk / 2 m saat aktif; hemat baterai: 5 dtk / 10 m.
@@ -564,7 +604,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         if (location == null) return;
         // Filter akurasi: titik dengan akurasi buruk (>50 m) merusak jarak.
         if (location.hasAccuracy() && location.getAccuracy() > MIN_ACCURACY_M) {
-            tvGpsStatus.setText("GPS: Lemah (" + (int) location.getAccuracy() + "m) — tunggu sinyal membaik");
+            tvGpsStatus.setText("GPS: Lemah (" + (int) location.getAccuracy() + "m)");
             return;
         }
         String provider = location.getProvider() != null ? location.getProvider() : "";
@@ -607,7 +647,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
 
     @Override
     public void onProviderDisabled(@NonNull String provider) {
-        tvGpsStatus.setText("GPS: Mati — aktifkan GPS di Pengaturan");
+        tvGpsStatus.setText("GPS: Mati");
         Toast.makeText(this, "Penyedia lokasi " + provider + " dimatikan.", Toast.LENGTH_SHORT).show();
     }
 
@@ -1199,7 +1239,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             startLocationUpdates();
         } else if (requestCode == REQ_LOCATION) {
-            tvGpsStatus.setText("GPS: Izin lokasi ditolak — pelacakan tidak bisa jalan");
+            tvGpsStatus.setText("GPS: Izin ditolak");
             Toast.makeText(this, "Izin lokasi diperlukan untuk merekam rute.", Toast.LENGTH_LONG).show();
         }
         // REQ_NOTIFICATION: penolakan tidak fatal — update tetap dicek, hanya
