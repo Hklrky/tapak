@@ -1,13 +1,49 @@
 # Changelog TAPAK
 
+## v2.2.0 — 2026-12-06 (versionCode 8)
+
+**Login dihapus total + 30+ fitur besar** (permintaan user):
+
+- **Tanpa login.** `LoginActivity`, `FirebaseAuthHelper`, `google-services.json`,
+  dependensi Firebase Auth/Database + `play-services-auth`, plugin
+  `google-services`, layout + drawable login — semuanya dihapus. Aplikasi
+  langsung masuk ke layar utama. Pengganti: profil lokal (nama di Pengaturan,
+  tersimpan di HP saja). `MainActivity` kini LAUNCHER di manifest.
+- **Sensor & keselamatan:** sensor detak jantung Bluetooth (BLE) + zona detak
+  5 zona dengan peringatan suara; deteksi jatuh (hitung mundur SOS 10 detik);
+  SOS darurat (telepon 112 / SMS lokasi ke kontak darurat / bagikan lokasi
+  live); altimeter/barometer terkalibrasi GPS; kompas live; langkah (mode
+  treadmill/indoor).
+- **Latihan:** interval kerja/istirahat × putaran; rencana latihan mingguan
+  (5K/10K/Half); mode triathlon/multi-olahraga (segmen tersimpan); lap manual
+  + auto-lap; pengumuman suara per km yang bisa dikustom (pace/detak).
+- **Rute & peta:** ikuti rute GPX (peringatan keluar rute > 50 m, garis rute
+  di peta); layer peta (standar/sepeda/satelit/transportasi); unduh peta
+  offline per wilayah; peta panas rute; profil elevasi interaktif (sentuh
+  grafik); mode malam peta otomatis 18.00–06.00.
+- **Data & analisis:** rekor pribadi per jarak (1K–42K); prediksi waktu lomba
+  (Riegel); penasihat pemulihan (6–72 jam); perbandingan split antar sesi;
+  kalender latihan; ekspor TCX (Strava/Garmin); impor CSV; backup ZIP semua
+  data + restore ZIP.
+- **Sosial & cerdas:** tantangan mingguan + papan peringkat lokal; grup/teman;
+  cuaca saat ini di layar rekam (Open-Meteo, tanpa API key) + pengingat
+  cerdas berbasis cuaca; sinkron Health Connect (langkah + detak istirahat);
+  kontrol musik di layar rekam; mode hemat baterai cerdas; widget lebih kaya.
+- **Permission baru:** `BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT`, `BODY_SENSORS`,
+  `SEND_SMS` (hanya saat SOS diketuk), `HIGH_SAMPLING_RATE_SENSORS` — semua
+  dijelaskan di `strings.xml` + Pengaturan.
+- **Website ikut diperbarui:** FAQ login diganti (tanpa login), privasi &
+  syarat disesuaikan (tidak ada data akun yang dikumpulkan), `website/README.md`
+  tanpa bagian OAuth. Detail lengkap: `FEATURES_TAPAK.md` (fitur #31–#67).
+- **Cara rilis:** tag `v2.2.0` → build APK + GitHub Release otomatis (seperti
+  v2.1.0). Tag dibuat user setelah push ini.
+
 ## v2.1.0 — 2026-12-05 (versionCode 7)
 
 Tampilan hidup + rilis otomatis ke GitHub Releases (permintaan user):
 
-- **Tampilan aplikasi tidak lagi kaku.** Layar login: latar gradient
-  beranimasi halus, bola logo mengambang naik-turun, kartu login meluncur
-  masuk (slide + fade), semua tombol utama punya efek tekan (mengecil
-  sedikit saat ditekan), transisi geser halus ke halaman utama. Layar
+- **Tampilan aplikasi tidak lagi kaku.** Semua tombol utama punya efek
+  tekan (mengecil sedikit saat ditekan), transisi geser halus. Layar
   utama: kartu statistik lebih membulat + bayangan lembut, animasi masuk
   bertahap saat dibuka (header → kartu waktu → kartu jarak → baris pace →
   tombol MULAI), angka jarak berubah mulus (hitung naik, bukan lompat),
@@ -15,7 +51,7 @@ Tampilan hidup + rilis otomatis ke GitHub Releases (permintaan user):
   pindah tab Rekam/Linimasa dengan fade, ganti mode Lari/Gowes/Jalan
   memberi denyut kecil, item riwayat masuk satu per satu. Semua animasi
   memakai API Android standar (`UiAnimations.java`, `res/anim/`) — tanpa
-  dependensi baru, tanpa mengubah logika GPS/perekaman/login. Penanganan
+  dependensi baru, tanpa mengubah logika GPS/perekaman. Penanganan
   WindowInsets edge-to-edge dari v2.0.2 tetap dipertahankan.
 - **Website ikut berubah** (`website/`): bahasa desain sama dengan aplikasi
   — hero dengan glow bergerak, mockup HP mengambang, pin peta berdenyut,
@@ -24,10 +60,9 @@ Tampilan hidup + rilis otomatis ke GitHub Releases (permintaan user):
   dari GitHub API (`/repos/Hklrky/tapak/releases/latest`): nomor versi,
   tanggal rilis, dan tombol unduh APK mengikuti rilis terbaru — dengan
   fallback statis bila API gagal/offline. Ditambah `website/.htaccess`
-  supaya `/privacy` dan `/terms` (tanpa `.html`, seperti di form OAuth)
-  bisa dibuka di hosting statis cPanel, plus panduan verifikasi domain di
-  Google Search Console (DNS TXT via Zone Editor, tunggu 24 jam sebelum
-  minta verifikasi ulang branding).
+  supaya `/privacy` dan `/terms` (tanpa `.html`) bisa dibuka di hosting
+  statis cPanel, plus panduan verifikasi domain di Google Search Console
+  (DNS TXT via Zone Editor).
 - **Rilis otomatis ke GitHub Releases — bukan folder release di repo.**
   `release.yml`: tag `v*.*.*` → build APK release → GitHub Release berisi
   APK + `update.json` sebagai asset, release notes diambil dari seksi versi
@@ -44,7 +79,7 @@ Tampilan hidup + rilis otomatis ke GitHub Releases (permintaan user):
 
 ## v2.0.2 — 2026-12-05 (versionCode 6)
 
-Tampilan responsif + Google Login (laporan user dari HP, 12.27 WIB):
+Tampilan responsif + login pihak ketiga (laporan user dari HP, 12.27 WIB) — login dihapus di v2.2.0:
 
 - **Header tidak lagi tertutup status bar (FIXES.md #29).** Penyebabnya:
   `targetSdk 35` memaksa edge-to-edge di Android 15 — status bar &
@@ -61,7 +96,7 @@ Tampilan responsif + Google Login (laporan user dari HP, 12.27 WIB):
   `NestedScrollView` (`constrainedHeight`) sehingga bisa di-scroll bila
   layar pendek — tombol MULAI selalu bisa dijangkau. Judul riwayat di
   `item_activity.xml` dipotong dengan ellipsize bila terlalu panjang.
-- **Google Login selalu "dibatalkan" (FIXES.md #30).** Diagnosis dari
+- **Login pihak ketiga selalu "dibatalkan" (FIXES.md #30).** Diagnosis dari
   kode: `FirebaseAuthHelper` memakai `default_web_client_id` dari
   `google-services.json` (proyek tapak-hub, package com.tapak.tracker,
   ada 1 OAuth client web) — file itu ada dan benar. Penyebab paling
@@ -71,8 +106,8 @@ Tampilan responsif + Google Login (laporan user dari HP, 12.27 WIB):
   user tidak membatalkan. Perbaikan kode: pesan error diterjemahkan
   ke Bahasa Indonesia per kode status (10/7/8/12501/12500/4),
   `hasWebClientId()` mencegah membuka pemilih akun yang pasti gagal
-  bila web client ID hilang, tombol "Kenapa Google Login gagal?"
-  menampilkan dialog checklist, dan panduan lengkap di
+  bila web client ID hilang, tombol bantuan di layar login menampilkan
+  dialog checklist, dan panduan lengkap di
   `docs/GOOGLE_LOGIN.md` (daftar SHA-1 debug + release, download
   ulang google-services.json, OAuth consent screen, cek logcat).
 - Dependensi baru: `androidx.core:core:1.13.1` (WindowInsets API).
@@ -140,5 +175,5 @@ tetap 2 tab (Rekam / Linimasa) dengan tombol Update & Pengaturan di header.
   `update.json` + `releases/tapak-latest.apk` kembali ke `main`.
 
 ## v1.3 — sebelumnya (versionCode 4)
-Login Google + email (Firebase), peta OSMDroid realtime, statistik live,
+peta OSMDroid realtime, statistik live,
 Lari/Gowes/Jalan, target mingguan, Kudos, kartu PNG, build APK otomatis.

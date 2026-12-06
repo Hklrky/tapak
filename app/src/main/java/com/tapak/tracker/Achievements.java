@@ -38,6 +38,12 @@ public class Achievements {
         out.add(new Badge("streak7", "Seminggu Penuh", "Olahraga 7 hari berturut-turut"));
         out.add(new Badge("total100", "100 KM Club", "Total jarak mencapai 100 km"));
         out.add(new Badge("total500", "500 KM Club", "Total jarak mencapai 500 km"));
+        // v2.2.0: badge baru — half/full marathon, triathlon, streak 30 hari, 1000 km.
+        out.add(new Badge("half21", "Half Marathon", "Selesaikan 21,1 km dalam satu aktivitas"));
+        out.add(new Badge("full42", "Marathon", "Selesaikan 42,2 km dalam satu aktivitas"));
+        out.add(new Badge("triathlete", "Triatlet", "Selesaikan satu sesi triathlon (multi-olahraga)"));
+        out.add(new Badge("streak30", "Sebulan Konsisten", "Olahraga 30 hari berturut-turut"));
+        out.add(new Badge("total1000", "1000 KM Club", "Total jarak mencapai 1000 km"));
         return out;
     }
 
@@ -69,6 +75,11 @@ public class Achievements {
         unlock(fresh, "streak7", streak >= 7);
         unlock(fresh, "total100", totalKm >= 100);
         unlock(fresh, "total500", totalKm >= 500);
+        unlock(fresh, "half21", latest.distanceKm >= 21.1);
+        unlock(fresh, "full42", latest.distanceKm >= 42.2);
+        unlock(fresh, "triathlete", "Triathlon".equals(latest.sportType));
+        unlock(fresh, "streak30", streak >= 30);
+        unlock(fresh, "total1000", totalKm >= 1000);
         return fresh;
     }
 

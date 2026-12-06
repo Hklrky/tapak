@@ -1,6 +1,6 @@
 # 🏃‍♂️ TAPAK — Android GPS Activity & Route Tracker
 
-**TAPAK v2.0.0** adalah aplikasi pelacak aktivitas olahraga untuk **Android**
+**TAPAK v2.2.0** adalah aplikasi pelacak aktivitas olahraga untuk **Android**
 dengan tema gelap modern + aksen neon lime, peta **OpenStreetMap (OSMDroid)**
 tanpa API peta berbayar, dan **update otomatis di dalam aplikasi**.
 
@@ -30,11 +30,11 @@ tanpa API peta berbayar, dan **update otomatis di dalam aplikasi**.
   catatan & foto per aktivitas, filter & pencarian riwayat.
 * **📱 Widget home, pengingat olahraga harian, layar kunci saat lari,**
   unit metrik/imperial, hemat baterai, deteksi GPS lemah.
-* **🔐 Login Google + email (Firebase)** seperti sebelumnya. Kalau Google
-  Login selalu "dibatalkan", hampir pasti SHA-1 keystore belum didaftarkan
-  di Firebase (debug & release punya SHA-1 berbeda, keduanya wajib ada) —
-  panduan lengkap: [`docs/GOOGLE_LOGIN.md`](docs/GOOGLE_LOGIN.md). Di layar
-  login ada tombol "Kenapa Google Login gagal?" dengan checklist yang sama.
+* **🔓 Tanpa login (baru di v2.2.0).** Aplikasi langsung masuk ke layar
+  utama — tidak ada akun, tidak ada tombol login. Profil pengguna bersifat
+  lokal (nama bisa diedit di Pengaturan) dan tidak pernah dikirim ke server.
+  Login pihak ketiga dihapus total di v2.2.0 — lihat
+  [`docs/GOOGLE_LOGIN.md`](docs/GOOGLE_LOGIN.md) untuk catatan penghapusan.
 
 ---
 
@@ -47,8 +47,8 @@ folder [`website/`](website/) (HTML + CSS + JS statis, tanpa CDN/framework).
 Deploy: upload isi folder `website/` ke document root subdomain
 `tapak.bayarkuy.web.id` di cPanel — cara lengkapnya ada di
 [`website/README.md`](website/README.md). URL home page dan privasi di atas
-adalah yang diisi di OAuth consent screen Google (proyek `tapak-hub`), jadi
-halaman-halaman itu harus benar-benar bisa dibuka.
+— halaman-halaman itu harus benar-benar bisa dibuka supaya mudah ditemukan
+dan diverifikasi kepemilikannya di Search Console.
 
 ---
 
@@ -95,10 +95,13 @@ tapak/
 │       │   ├── ReminderWorker.java      # pengingat harian
 │       │   ├── TapakWidget.java         # widget home
 │       │   ├── LiveUpdateManager.java   # wrapper kompatibilitas
-│       │   ├── FirebaseAuthHelper.java
-│       │   └── LoginActivity.java
+│       │   ├── BleHeartRateManager.java # sensor detak BLE (v2.2.0)
+│       │   ├── EmergencyManager.java    # SOS + lokasi live (v2.2.0)
+│       │   ├── RouteFollower.java       # ikuti rute GPX (v2.2.0)
+│       │   ├── TrainingPlan.java        # rencana latihan (v2.2.0)
+│       │   └── ... 30 file fitur v2.2.0 lainnya
 │       └── res/
-│           ├── layout/ (activity_main, activity_login, item_activity,
+│           ├── layout/ (activity_main, item_activity,
 │           │            dialog_settings, widget_tapak)
 │           ├── values/ (colors, dimens, themes, strings)
 │           ├── drawable/ (liquid glass, stat card, button)

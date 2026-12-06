@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.view.View;
 
 import java.util.ArrayList;
@@ -22,6 +23,14 @@ public class PaceChartView extends View {
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // v2.2.0: profil elevasi interaktif — sentuh grafik untuk melihat
+    // pace + elevasi pada kilometer itu.
+    private int selectedKm = -1;
+
+    public int getSelectedKm() {
+        return selectedKm;
+    }
 
     public PaceChartView(Context context) {
         super(context);
@@ -40,6 +49,25 @@ public class PaceChartView extends View {
         linePaint.setStyle(Paint.Style.STROKE);
         textPaint.setColor(Color.parseColor("#94A3B8"));
         textPaint.setTextSize(28f);
+        markerPaint.setColor(Color.parseColor("#FFFFFF"));
+        markerPaint.setStrokeWidth(3f);
+        markerPaint.setStyle(Paint.Style.STROKE);
+        setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_DOWN
+                    || event.getAction() == MotionEvent.ACTION_MOVE) {
+                if (!splitsSeconds.isEmpty()) {
+                    int idx = (int) (event.getX() / Math.max(1, getWidth())
+                            * splitsSeconds.size());
+                    idx = Math.max(0, Math.min(splitsSeconds.size() - 1, idx));
+                    if (idx != selectedKm) {
+                        selectedKm = idx;
+                        invalidate();
+                    }
+                }
+                return true;
+            }
+            return false;
+        });
     }
 
     public void setData(List<Double> splits, List<ActivityModel.RoutePoint> points) {
@@ -71,6 +99,18 @@ public class PaceChartView extends View {
                 canvas.drawRect(i * barW + 6, h * 0.6f - bh, (i + 1) * barW - 6, h * 0.6f, barPaint);
             }
             canvas.drawText("Pace /km (batang)", 20, h * 0.6f + 32, textPaint);
+            // Penanda titik yang disentuh + info pace/elevasi km itu.
+            if (selectedKm >= 0 && selectedKm < splitsSeconds.size()) {
+                float barW = (float) w / splitsSeconds.size();
+                float cx = selectedKm * barW + barW / 2f;
+                canvas.drawCircle(cx, h * 0.3f, 14f, markerPaint);
+                long s = Math.round(splitsSeconds.get(selectedKm));
+                String info = "Km " + (selectedKm + 1) + ": " + (s / 60) + "'" + String.format("%02d", s % 60) + "\"";
+                if (selectedKm < elevations.size()) {
+                    info += " • Elevasi " + Math.round(elevations.get(selectedKm)) + " m";
+                }
+                canvas.drawText(info, 20, h * 0.12f, textPaint);
+            }
         }
         // Garis elevasi di bagian bawah.
         if (elevations.size() >= 2) {

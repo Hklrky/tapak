@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'
 }
 
 // Keystore penandatangan — KONSISTEN, wajib sama selamanya.
@@ -30,8 +29,8 @@ android {
         applicationId "com.tapak.tracker"
         minSdk 26
         targetSdk 35
-        versionCode 7
-        versionName "2.1.0"
+        versionCode 8
+        versionName "2.2.0"
     }
 
     signingConfigs {
@@ -63,13 +62,12 @@ android {
 }
 
 dependencies {
-    implementation platform('com.google.firebase:firebase-bom:33.0.0')
-    implementation 'com.google.firebase:firebase-auth'
-    implementation 'com.google.firebase:firebase-database'
-    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+    // v2.2.0: Firebase & Google Sign-In DIHAPUS total — aplikasi tanpa login.
+    // Health Connect (v2.2.0): sinkron langkah & detak istirahat.
+    implementation 'androidx.health.connect:connect-client:1.1.0-alpha07'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     // v2.0.2: eksplisit untuk WindowCompat / ViewCompat / WindowInsetsCompat
-    // (penanganan edge-to-edge di MainActivity & LoginActivity).
+    // (penanganan edge-to-edge di MainActivity).
     implementation 'androidx.core:core:1.13.1'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.0'

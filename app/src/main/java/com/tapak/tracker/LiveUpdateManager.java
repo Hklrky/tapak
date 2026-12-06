@@ -5,9 +5,10 @@ import android.app.Activity;
 import java.lang.ref.WeakReference;
 
 /**
- * Kompatibilitas: API lama checkForUpdate() tetap ada agar MainActivity dan
- * LoginActivity lama tidak rusak, tapi implementasinya didelegasikan ke
- * UpdateChecker (WeakReference, executor, notifikasi global, download in-app).
+ * Kompatibilitas: API lama checkForUpdate() tetap ada agar MainActivity
+ * tidak rusak, tapi implementasinya didelegasikan ke UpdateChecker
+ * (WeakReference, executor, notifikasi global, download in-app).
+ * v2.2.0: login dihapus — aplikasi langsung masuk ke MainActivity.
  *
  * Bug lama yang diperbaiki di sini:
  * - Activity dipegang kuat oleh Thread mentah -> leak bila Activity dihancurkan

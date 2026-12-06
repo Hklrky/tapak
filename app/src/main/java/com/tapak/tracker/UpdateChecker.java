@@ -35,10 +35,10 @@ import java.util.concurrent.Executors;
  * - Mendukung force_update: bila true, dialog tidak bisa ditutup tanpa update.
  * - Versi yang sudah ditekan "Nanti" tidak ditampilkan lagi (SettingsManager).
  *
- * FCM TIDAK dipakai: Firebase Cloud Messaging butuh server pengirim + token
- * per perangkat; update TAPAK cukup dicek berkala dari perangkat (pull) lewat
- * WorkManager + notifikasi lokal — lebih sederhana, tanpa biaya server, dan
- * tetap "global" (muncul walau aplikasi tidak dibuka, selama WorkManager jalan).
+ * Notifikasi push server TIDAK dipakai: update TAPAK cukup dicek berkala
+ * dari perangkat (pull) lewat WorkManager + notifikasi lokal — lebih
+ * sederhana, tanpa biaya server, dan tetap "global" (muncul walau aplikasi
+ * tidak dibuka, selama WorkManager jalan).
  */
 public class UpdateChecker {
 

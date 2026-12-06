@@ -22,9 +22,13 @@ public class TapakWidget extends AppWidgetProvider {
             List<ActivityModel> list = store.load();
             double weekKm = StatsCalculator.weeklyTotalKm(list);
             int streak = StatsCalculator.dailyStreak(list);
+            double todayKm = StatsCalculator.todayTotalKm(list);
             double goal = 20.0;
-            String text = String.format(Locale.US, "Minggu ini: %.2f / %.0f km\n🔥 Streak: %d hari • %d aktivitas",
-                    weekKm, goal, streak, list.size());
+            String last = list.isEmpty() ? "Belum ada aktivitas"
+                    : (list.get(0).title != null ? list.get(0).title : "Aktivitas terakhir");
+            String text = String.format(Locale.US,
+                    "Minggu ini: %.2f / %.0f km\nHari ini: %.2f km • 🔥 Streak: %d hari\nTerakhir: %s • %d aktivitas",
+                    weekKm, goal, todayKm, streak, last, list.size());
             Intent open = new Intent(context, MainActivity.class);
             PendingIntent pi = PendingIntent.getActivity(context, 6, open,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

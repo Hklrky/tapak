@@ -28,6 +28,23 @@ public class ActivityModel {
     public double elevationGainM;       // total elevasi naik (meter)
     public double avgSpeedKmh;          // kecepatan rata-rata
 
+    // --- Field baru v2.2.0 (boleh null/0 pada data lama) ---
+    public int maxHr;                   // detak jantung maks sesi (bpm, 0 = tanpa sensor)
+    public int avgHr;                   // detak jantung rata-rata sesi (bpm)
+    public int steps;                   // jumlah langkah selama sesi
+    public List<Double> lapSeconds;     // detik per lap (manual + auto-lap)
+    public List<SportSegment> segments; // segmen triathlon: olahraga + detik
+
+    public static class SportSegment {
+        public String sport;
+        public long seconds;
+
+        public SportSegment(String sport, long seconds) {
+            this.sport = sport;
+            this.seconds = seconds;
+        }
+    }
+
     public static class RoutePoint {
         public double lat;
         public double lon;
@@ -63,6 +80,11 @@ public class ActivityModel {
         this.splitsSeconds = new ArrayList<>();
         this.elevationGainM = 0.0;
         this.avgSpeedKmh = 0.0;
+        this.maxHr = 0;
+        this.avgHr = 0;
+        this.steps = 0;
+        this.lapSeconds = new ArrayList<>();
+        this.segments = new ArrayList<>();
     }
 
     /** Aman dipanggil pada data lama: kembalikan list kosong bila null. */
@@ -76,6 +98,14 @@ public class ActivityModel {
 
     public String safeNote() {
         return note != null ? note : "";
+    }
+
+    public List<Double> safeLapSeconds() {
+        return lapSeconds != null ? lapSeconds : new ArrayList<>();
+    }
+
+    public List<SportSegment> safeSegments() {
+        return segments != null ? segments : new ArrayList<>();
     }
 
     public boolean hasPhoto() {

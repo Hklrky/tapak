@@ -35,10 +35,45 @@ public class VoiceFeedback {
 
     /** Ucapkan ringkasan tiap km: jarak, waktu, pace. */
     public void announceKm(int km, String duration, String pace) {
+        announceKmFull(km, duration, pace, 0, 0, true, false);
+    }
+
+    /**
+     * v2.2.0 — pengumuman per km yang bisa dikustom: pace dan/atau detak
+     * jantung ikut diumumkan bila diaktifkan di Pengaturan.
+     */
+    public void announceKmFull(int km, String duration, String pace,
+                               int avgHr, int maxHr, boolean announcePace, boolean announceHr) {
         if (!enabled || !ready || tts == null) return;
         try {
-            String text = "Kilometer " + km + ". Waktu " + duration + ". Pace " + pace + " per kilometer.";
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tapak_km_" + km);
+            StringBuilder text = new StringBuilder();
+            text.append("Kilometer ").append(km).append(". Waktu ").append(duration).append(".");
+            if (announcePace) text.append(" Pace ").append(pace).append(" per kilometer.");
+            if (announceHr && avgHr > 0) {
+                text.append(" Detak jantung ").append(avgHr).append(" per menit, zona ")
+                        .append(HeartRateZones.zoneOf(avgHr, maxHr)).append(".");
+            }
+            tts.speak(text.toString(), TextToSpeech.QUEUE_FLUSH, null, "tapak_km_" + km);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Peringatan keluar dari zona detak target. */
+    public void announceZoneWarning(int bpm, int zone) {
+        if (!enabled || !ready || tts == null) return;
+        try {
+            tts.speak("Detak " + bpm + ", zona " + zone + " — kembali ke zona target.",
+                    TextToSpeech.QUEUE_FLUSH, null, "tapak_zone");
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Peringatan keluar rute saat mengikuti rute GPX. */
+    public void announceOffRoute(double distanceM) {
+        if (!enabled || !ready || tts == null) return;
+        try {
+            tts.speak("Kamu keluar rute, " + (int) distanceM + " meter dari jalur.",
+                    TextToSpeech.QUEUE_FLUSH, null, "tapak_offroute");
         } catch (Exception ignored) {
         }
     }

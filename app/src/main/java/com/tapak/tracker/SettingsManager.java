@@ -148,6 +148,178 @@ public class SettingsManager {
         prefs.edit().putInt("reminder_hour", Math.max(0, Math.min(23, h))).apply();
     }
 
+    // --- Profil lokal (v2.2.0: tanpa login — nama disimpan di HP) ---
+    public String userName() {
+        return prefs.getString("user_name", "Pelari TAPAK");
+    }
+
+    public void setUserName(String n) {
+        prefs.edit().putString("user_name", n == null || n.trim().isEmpty() ? "Pelari TAPAK" : n.trim()).apply();
+    }
+
+    public int ageYears() {
+        return prefs.getInt("age_years", 30);
+    }
+
+    public void setAgeYears(int age) {
+        prefs.edit().putInt("age_years", Math.max(10, Math.min(90, age))).apply();
+    }
+
+    /** Detak maksimum = 220 - umur (dipakai zona detak jantung). */
+    public int maxHr() {
+        return 220 - ageYears();
+    }
+
+    /** Kontak darurat (nomor HP) untuk SOS. */
+    public String sosContact() {
+        return prefs.getString("sos_contact", "");
+    }
+
+    public void setSosContact(String phone) {
+        prefs.edit().putString("sos_contact", phone == null ? "" : phone.trim()).apply();
+    }
+
+    // --- Sensor & latihan v2.2.0 ---
+    public boolean hrSensorEnabled() {
+        return prefs.getBoolean("hr_sensor_enabled", false);
+    }
+
+    public void setHrSensorEnabled(boolean v) {
+        prefs.edit().putBoolean("hr_sensor_enabled", v).apply();
+    }
+
+    public int targetHrZone() {
+        return prefs.getInt("target_hr_zone", 2);
+    }
+
+    public void setTargetHrZone(int z) {
+        prefs.edit().putInt("target_hr_zone", Math.max(1, Math.min(5, z))).apply();
+    }
+
+    public boolean fallDetectionEnabled() {
+        return prefs.getBoolean("fall_detection", false);
+    }
+
+    public void setFallDetectionEnabled(boolean v) {
+        prefs.edit().putBoolean("fall_detection", v).apply();
+    }
+
+    public boolean autoLap() {
+        return prefs.getBoolean("auto_lap", true);
+    }
+
+    public void setAutoLap(boolean v) {
+        prefs.edit().putBoolean("auto_lap", v).apply();
+    }
+
+    public boolean smartBattery() {
+        return prefs.getBoolean("smart_battery", false);
+    }
+
+    public void setSmartBattery(boolean v) {
+        prefs.edit().putBoolean("smart_battery", v).apply();
+    }
+
+    public boolean autoNightMap() {
+        return prefs.getBoolean("auto_night_map", false);
+    }
+
+    public void setAutoNightMap(boolean v) {
+        prefs.edit().putBoolean("auto_night_map", v).apply();
+    }
+
+    public boolean treadmillMode() {
+        return prefs.getBoolean("treadmill_mode", false);
+    }
+
+    public void setTreadmillMode(boolean v) {
+        prefs.edit().putBoolean("treadmill_mode", v).apply();
+    }
+
+    public boolean heatmapEnabled() {
+        return prefs.getBoolean("heatmap_enabled", false);
+    }
+
+    public void setHeatmapEnabled(boolean v) {
+        prefs.edit().putBoolean("heatmap_enabled", v).apply();
+    }
+
+    public String mapLayer() {
+        return prefs.getString("map_layer", MapLayerManager.LAYER_STREET);
+    }
+
+    public void setMapLayer(String layer) {
+        prefs.edit().putString("map_layer", layer == null ? MapLayerManager.LAYER_STREET : layer).apply();
+    }
+
+    public boolean intervalEnabled() {
+        return prefs.getBoolean("interval_enabled", false);
+    }
+
+    public void setIntervalEnabled(boolean v) {
+        prefs.edit().putBoolean("interval_enabled", v).apply();
+    }
+
+    public int intervalWorkSec() {
+        return prefs.getInt("interval_work_sec", 60);
+    }
+
+    public void setIntervalWorkSec(int s) {
+        prefs.edit().putInt("interval_work_sec", Math.max(10, Math.min(900, s))).apply();
+    }
+
+    public int intervalRestSec() {
+        return prefs.getInt("interval_rest_sec", 30);
+    }
+
+    public void setIntervalRestSec(int s) {
+        prefs.edit().putInt("interval_rest_sec", Math.max(10, Math.min(900, s))).apply();
+    }
+
+    public int intervalRounds() {
+        return prefs.getInt("interval_rounds", 8);
+    }
+
+    public void setIntervalRounds(int r) {
+        prefs.edit().putInt("interval_rounds", Math.max(1, Math.min(30, r))).apply();
+    }
+
+    public boolean triathlonMode() {
+        return prefs.getBoolean("triathlon_mode", false);
+    }
+
+    public void setTriathlonMode(boolean v) {
+        prefs.edit().putBoolean("triathlon_mode", v).apply();
+    }
+
+    /** Pengumuman suara: pace tiap km (selain waktu/jarak). */
+    public boolean voiceAnnouncePace() {
+        return prefs.getBoolean("voice_announce_pace", true);
+    }
+
+    public void setVoiceAnnouncePace(boolean v) {
+        prefs.edit().putBoolean("voice_announce_pace", v).apply();
+    }
+
+    /** Pengumuman suara: detak jantung tiap km (bila sensor terhubung). */
+    public boolean voiceAnnounceHr() {
+        return prefs.getBoolean("voice_announce_hr", false);
+    }
+
+    public void setVoiceAnnounceHr(boolean v) {
+        prefs.edit().putBoolean("voice_announce_hr", v).apply();
+    }
+
+    /** Target tantangan mingguan (km) untuk papan peringkat lokal. */
+    public double weeklyChallengeKm() {
+        return Double.longBitsToDouble(prefs.getLong("weekly_challenge_km_bits",
+                Double.doubleToLongBits(20.0)));
+    }
+
+    public void setWeeklyChallengeKm(double km) {
+        prefs.edit().putLong("weekly_challenge_km_bits", Double.doubleToLongBits(km)).apply();
+    }
+
     // --- Update ---
     public long lastUpdateCheckMs() {
         return prefs.getLong("last_update_check_ms", 0);

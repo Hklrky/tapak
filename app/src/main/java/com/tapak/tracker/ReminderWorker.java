@@ -36,6 +36,44 @@ public class ReminderWorker extends Worker {
         double todayKm = StatsCalculator.todayTotalKm(store.load());
         if (todayKm > 0) return Result.success();
 
+        // v2.2.0: pengingat cerdas — bila hujan, sarankan olahraga dalam
+        // ruangan / treadmill, bukan memaksa keluar. Cuaca diambil bila
+        // ada lokasi terakhir; bila gagal, pakai pesan standar.
+        final String[] message = {"Kamu belum olahraga hari ini. Target harianmu "
+                + settings.dailyGoalKm() + " km — yuk mulai di TAPAK."};
+        try {
+            android.location.LocationManager lm = (android.location.LocationManager)
+                    ctx.getSystemService(Context.LOCATION_SERVICE);
+            android.location.Location loc = null;
+            if (lm != null) {
+                try {
+                    loc = lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER);
+                    if (loc == null) {
+                        loc = lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER);
+                    }
+                } catch (SecurityException ignored) {
+                }
+            }
+            if (loc != null) {
+                WeatherManager.fetch(loc.getLatitude(), loc.getLongitude(), new WeatherManager.WeatherListener() {
+                    @Override
+                    public void onWeather(WeatherManager.Weather w) {
+                        if (w.isRaining()) {
+                            message[0] = "Hujan di luar (" + w.description + ", " + (int) w.tempC
+                                    + "°C). Coba mode treadmill / indoor di TAPAK hari ini.";
+                        }
+                    }
+
+                    @Override
+                    public void onError(String msg) {
+                    }
+                });
+                // Beri waktu singkat untuk fetch cuaca (maks 2 dtk).
+                Thread.sleep(1500);
+            }
+        } catch (Exception ignored) {
+        }
+
         UpdateNotificationHelper.createChannels(ctx);
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -45,8 +83,7 @@ public class ReminderWorker extends Worker {
                 UpdateNotificationHelper.CHANNEL_REMINDER)
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setContentTitle("Saatnya bergerak! 🏃")
-                .setContentText("Kamu belum olahraga hari ini. Target harianmu "
-                        + settings.dailyGoalKm() + " km — yuk mulai di TAPAK.")
+                .setContentText(message[0])
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);

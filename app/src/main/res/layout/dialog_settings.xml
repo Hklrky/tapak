@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dialog pengaturan TAPAK v2.0 (dipakai MainActivity.showSettingsDialog). -->
+<!-- Dialog pengaturan TAPAK v2.2.0 — semua id lama dipertahankan; tombol Keluar
+     (btnLogout) dihapus karena login Google dihapus di v2.2.0. Fitur baru:
+     profil lokal, sensor detak, interval, triathlon, SOS, peta & data. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,11 +12,61 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PROFIL"
+            android:textColor="@color/tapak_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etUserName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nama pengguna (profil lokal)"
+            android:inputType="textPersonName" />
+
+        <EditText
+            android:id="@+id/etAge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Umur (tahun) — untuk zona detak"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/etSosContact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Kontak darurat (nomor HP, mis. 0812…)"
+            android:inputType="phone" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="SUARA &amp; REKAM"
+            android:textColor="@color/tapak_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
         <CheckBox
             android:id="@+id/cbVoice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Suara / voice feedback tiap km" />
+
+        <CheckBox
+            android:id="@+id/cbVoicePace"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sebutkan pace tiap km" />
+
+        <CheckBox
+            android:id="@+id/cbVoiceHr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sebutkan detak jantung tiap km" />
 
         <CheckBox
             android:id="@+id/cbAutoPause"
@@ -29,10 +81,119 @@
             android:text="Hemat baterai (GPS 5 dtk / 10 m)" />
 
         <CheckBox
+            android:id="@+id/cbSmartBattery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hemat baterai cerdas (adaptif saat merekam)" />
+
+        <CheckBox
+            android:id="@+id/cbAutoLap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Auto-lap tiap 1 km" />
+
+        <CheckBox
+            android:id="@+id/cbTreadmill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mode treadmill / indoor (hitung langkah)" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="SENSOR &amp; KESELAMATAN"
+            android:textColor="@color/tapak_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cbHrSensor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sensor detak jantung Bluetooth (BLE)" />
+
+        <CheckBox
+            android:id="@+id/cbFall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Deteksi jatuh (SOS otomatis 10 detik)" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="LATIHAN"
+            android:textColor="@color/tapak_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cbInterval"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Latihan interval (kerja / istirahat)" />
+
+        <EditText
+            android:id="@+id/etIntervalWork"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Interval kerja (detik, mis. 120)"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/etIntervalRest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Interval istirahat (detik, mis. 60)"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/etIntervalRounds"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Putaran interval (mis. 6)"
+            android:inputType="number" />
+
+        <CheckBox
+            android:id="@+id/cbTriathlon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mode triathlon / multi-olahraga" />
+
+        <EditText
+            android:id="@+id/etChallengeKm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Target tantangan mingguan (km, mis. 20)"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="PETA &amp; TAMPILAN"
+            android:textColor="@color/tapak_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <CheckBox
             android:id="@+id/cbNightMap"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Mode malam peta" />
+
+        <CheckBox
+            android:id="@+id/cbAutoNightMap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mode malam peta otomatis (18.00–06.00)" />
+
+        <CheckBox
+            android:id="@+id/cbHeatmap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Peta panas rute (semua riwayat di peta)" />
 
         <CheckBox
             android:id="@+id/cbReminder"
@@ -68,6 +229,79 @@
             android:inputType="numberDecimal" />
 
         <Button
+            android:id="@+id/btnProfile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="👤 Profil, Rekor &amp; Prediksi" />
+
+        <Button
+            android:id="@+id/btnPlan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📋 Rencana Latihan Mingguan" />
+
+        <Button
+            android:id="@+id/btnRecords"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🏆 Rekor &amp; Prediksi Lomba" />
+
+        <Button
+            android:id="@+id/btnCalendar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📅 Kalender Latihan" />
+
+        <Button
+            android:id="@+id/btnChallenge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎯 Tantangan &amp; Papan Peringkat" />
+
+        <Button
+            android:id="@+id/btnAddFriend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="👥 Tambah Teman (Peringkat Lokal)" />
+
+        <Button
+            android:id="@+id/btnFollowRoute"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🧭 Ikuti Rute GPX" />
+
+        <Button
+            android:id="@+id/btnShareLive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📍 Bagikan Lokasi Live" />
+
+        <Button
+            android:id="@+id/btnOfflineMap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🗺️ Unduh Peta Offline (Area Terlihat)" />
+
+        <Button
+            android:id="@+id/btnHealthConnect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="💚 Sinkron Health Connect" />
+
+        <Button
+            android:id="@+id/btnBackupZip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📦 Backup Semua (ZIP)" />
+
+        <Button
+            android:id="@+id/btnImportCsv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📥 Impor CSV" />
+
+        <Button
             android:id="@+id/btnBackup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -78,7 +312,7 @@
             android:id="@+id/btnRestore"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="♻️ Restore Riwayat (JSON)" />
+            android:text="♻️ Restore Riwayat (JSON / ZIP)" />
 
         <Button
             android:id="@+id/btnImportGpx"
@@ -91,11 +325,5 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="📊 Ekspor Semua ke CSV" />
-
-        <Button
-            android:id="@+id/btnLogout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="🚪 Keluar (Logout)" />
     </LinearLayout>
 </ScrollView>

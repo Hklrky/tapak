@@ -14,4 +14,24 @@
     <string name="filter_run">Lari</string>
     <string name="filter_ride">Gowes</string>
     <string name="filter_walk">Jalan</string>
+    <!-- v2.2.0: string fitur baru (Bahasa Indonesia). -->
+    <string name="hr_sensor">Sensor detak jantung Bluetooth</string>
+    <string name="hr_sensor_hint">Hubungkan sabuk dada / jam tangan BLE untuk detak live, zona detak, dan peringatan suara.</string>
+    <string name="ble_permission_hint">Izin Bluetooth dibutuhkan untuk memindai sensor detak (Android 12+). Tanpa izin, fitur sensor detak tidak aktif.</string>
+    <string name="fall_detection">Deteksi jatuh</string>
+    <string name="fall_detection_hint">Bila terdeteksi benturan keras lalu tidak bergerak, muncul hitung mundur 10 detik sebelum SOS dikirim ke kontak darurat.</string>
+    <string name="sos_hint">SOS mengirim SMS berisi lokasi kamu ke kontak darurat. Izin SMS hanya diminta saat kamu mengetuk tombol SOS.</string>
+    <string name="interval_hint">Latihan interval: kerja dan istirahat bergantian sebanyak putaran yang diatur, dengan pengumuman suara.</string>
+    <string name="triathlon_hint">Mode triathlon: satu sesi berisi beberapa olahraga (Lari, Gowes, Jalan) yang dicatat sebagai segmen.</string>
+    <string name="treadmill_hint">Mode treadmill / indoor: jarak diperkirakan dari langkah karena GPS tidak akurat di dalam ruangan.</string>
+    <string name="smart_battery_hint">Hemat baterai cerdas: interval GPS menyesuaikan kecepatan dan layar diredupkan saat merekam.</string>
+    <string name="auto_night_map_hint">Mode malam peta otomatis: peta menjadi gelap pukul 18.00–06.00.</string>
+    <string name="heatmap_hint">Peta panas rute: semua rute riwayatmu digambar samar di peta.</string>
+    <string name="offline_map_hint">Unduh peta offline untuk area yang sedang terlihat di layar, supaya peta tetap tampil tanpa internet.</string>
+    <string name="health_connect_hint">Sinkron Health Connect: baca langkah hari ini dan detak istirahat dari aplikasi kesehatan di HP kamu.</string>
+    <string name="live_location_hint">Bagikan lokasi live: kirim tautan Google Maps berisi lokasimu saat ini lewat aplikasi chat apa pun.</string>
+    <string name="backup_zip_hint">Backup ZIP berisi seluruh riwayat aktivitas dan pengaturan — bisa dipulihkan di HP lain.</string>
+    <string name="voice_announce_pace">Sebutkan pace tiap km</string>
+    <string name="voice_announce_hr">Sebutkan detak jantung tiap km</string>
+    <string name="profile_local_hint">Profil lokal: nama pengguna hanya tersimpan di HP kamu, tidak ada akun dan tidak ada login.</string>
 </resources>

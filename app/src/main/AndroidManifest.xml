@@ -15,12 +15,32 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Baru v2.2.0: sensor detak BLE, sensor gerak/barometer, SOS SMS.
+         BODY_SENSORS untuk detak dari sensor tubuh; BLUETOOTH_SCAN/CONNECT
+         (Android 12+) untuk sabuk/sensor detak Bluetooth; SEND_SMS agar SOS
+         bisa mengirim lokasi ke kontak darurat (hanya saat pengguna ketuk SOS). -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
 
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.barometer"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.stepcounter"
         android:required="false" />
 
     <application
@@ -31,8 +51,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Tapak">
 
+        <!-- v2.2.0: TANPA LOGIN — MainActivity langsung jadi layar utama.
+             Login pihak ketiga dihapus total (tidak ada lagi layar login). -->
         <activity
-            android:name=".LoginActivity"
+            android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
@@ -42,12 +64,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="portrait" />
 
         <!-- FileProvider: instal APK update + bagikan GPX/CSV/PNG/backup -->
         <provider
