@@ -389,9 +389,7 @@ public class MainActivity extends AppCompatActivity implements LocationListener 
         final int[] secondsLeft = {10};
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("⚠️ Jatuh terdeteksi!")
-                .setMessage("Terdeteksi benturan keras lalu tidak bergerak. SOS darurat akan dikirim dalam 10 detik.
-
-Ketuk BATAL bila kamu baik-baik saja.")
+                .setMessage("Terdeteksi benturan keras lalu tidak bergerak. SOS darurat akan dikirim dalam 10 detik.\n\nKetuk BATAL bila kamu baik-baik saja.")
                 .setPositiveButton("Kirim SOS Sekarang", (d, w) -> {
                     sosCountdownShown = false;
                     Location last = lastLocation;
@@ -422,9 +420,7 @@ Ketuk BATAL bila kamu baik-baik saja.")
                             settings.sosContact());
                 } else if (dialog.isShowing()) {
                     dialog.setMessage("Terdeteksi benturan keras lalu tidak bergerak. SOS darurat akan dikirim dalam "
-                            + secondsLeft[0] + " detik.
-
-Ketuk BATAL bila kamu baik-baik saja.");
+                            + secondsLeft[0] + " detik.\n\nKetuk BATAL bila kamu baik-baik saja.");
                     h.postDelayed(this, 1000);
                 }
             }
