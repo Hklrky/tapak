@@ -101,7 +101,6 @@ public class PaceChartView extends View {
             canvas.drawText("Pace /km (batang)", 20, h * 0.6f + 32, textPaint);
             // Penanda titik yang disentuh + info pace/elevasi km itu.
             if (selectedKm >= 0 && selectedKm < splitsSeconds.size()) {
-                float barW = (float) w / splitsSeconds.size();
                 float cx = selectedKm * barW + barW / 2f;
                 canvas.drawCircle(cx, h * 0.3f, 14f, markerPaint);
                 long s = Math.round(splitsSeconds.get(selectedKm));

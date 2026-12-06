@@ -41,7 +41,12 @@ public final class MapLayerManager {
         if (mapView == null) return;
         try {
             if (LAYER_CYCLE.equals(layer)) {
-                mapView.setTileSource(TileSourceFactory.CYCLEMAP);
+                // osmdroid 6.1.20 tidak lagi menyediakan TileSourceFactory.CYCLEMAP;
+                // pakai ubin Humanitarian OSM (ramah pesepeda/pejalan, gratis).
+                OnlineTileSourceBase hot = new XYTileSource("OSMHumanitarian",
+                        0, 19, 256, ".png",
+                        new String[]{"https://tile.openstreetmap.fr/hot/"});
+                mapView.setTileSource(hot);
             } else if (LAYER_SATELLITE.equals(layer)) {
                 OnlineTileSourceBase esri = new XYTileSource("EsriWorldImagery",
                         0, 19, 256, ".jpg",

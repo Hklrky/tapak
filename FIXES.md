@@ -42,3 +42,11 @@ dan perbaikannya ada di kode.
 Tidak ada Android SDK di VM, jadi APK **tidak** di-build di sini. Build pertama
 harus lewat GitHub Actions (push/tag) dan diuji di perangkat Android sungguhan,
 terutama: GPS realtime, instal update in-app (izin unknown sources), dan widget.
+
+## v2.2.0-fix (2026-12-06, commit menyusul) — build GitHub Actions gagal 2x, log dibaca via API
+- MainActivity:392/394/425/427: string literal berisi baris baru mentah di dialog SOS jatuh ("unclosed string literal") -> diganti escape \n\n.
+- HealthConnectManager: ditulis ulang untuk connect-client 1.1.0-alpha07 — aggregate()/readRecords() adalah suspend Kotlin (dipanggil dari Java pakai Continuation manual), ReadRecordsRequest memakai KClass + konstruktor 6 argumen, AggregateRequest tidak generik (Set<AggregateMetric<?>> + filter + origins), HealthPermission.getReadPermission memakai JvmClassMappingKt, createRequestPermissionResultContract() statis di PermissionController.
+- Guava tidak ikut transitif dari connect-client alpha07 (ListenableFuture/Futures hilang, ReminderWorker ikut gagal) -> tambah implementation 'com.google.guava:guava:32.1.2-android'.
+- BleHeartRateManager:234: import android.bluetooth.BluetoothGattDescriptor hilang.
+- PaceChartView:104: variabel barW dideklarasi dua kali di onDraw.
+- MapLayerManager:44: TileSourceFactory.CYCLEMAP tidak ada di osmdroid 6.1.20 -> layer Sepeda memakai ubin OSM Humanitarian (tile.openstreetmap.fr/hot).

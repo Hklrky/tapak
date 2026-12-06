@@ -65,6 +65,9 @@ dependencies {
     // v2.2.0: Firebase & Google Sign-In DIHAPUS total — aplikasi tanpa login.
     // Health Connect (v2.2.0): sinkron langkah & detak istirahat.
     implementation 'androidx.health.connect:connect-client:1.1.0-alpha07'
+    // v2.2.0-fix: Guava (ListenableFuture/Futures) — dibutuhkan WorkManager
+    // dan Health Connect; tidak ikut transitif dari connect-client alpha07.
+    implementation 'com.google.guava:guava:32.1.2-android'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     // v2.0.2: eksplisit untuk WindowCompat / ViewCompat / WindowInsetsCompat
     // (penanganan edge-to-edge di MainActivity).
